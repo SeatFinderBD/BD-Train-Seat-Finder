@@ -112,6 +112,7 @@ a{color:var(--g2)}
 <section class="view" id="v-sw">
 <h2>বাটন ও ফিচার</h2><p class="sub">সুইচ বন্ধ করলে অ্যাপে ওই জিনিসটা সরে যায়। নতুন ভার্সনের (v2.35+) অ্যাপে কাজ করবে।</p>
 <div id="flags"></div>
+<div id="locked"></div>
 </section>
 
 <!-- বার্তা -->
@@ -190,6 +191,9 @@ const FLAGS=[
   {k:'midSwitch',t:'"মাঝের স্টেশনও দেখান" সুইচ',d:'বন্ধ করলে সুইচটা সরে যায়, মাঝের স্টেশন আর দেখা যাবে না।'},
   {k:'swap',t:'স্টেশন অদলবদল (⇄) বাটন',d:'"কোথা থেকে" ও "কোথায়" ঘর বদলানোর গোল বাটন।'},
   {k:'buy',t:'"টিকিট কাটুন" বাটন',d:'অফিসিয়াল সাইটে সার্চ খোলার বাটন। বন্ধ করলে ব্যবহারকারী অ্যাপ থেকে সাইটে যেতে পারবে না।'}]},
+ {g:'ব্লক পর্দা (যাদের ব্লক করেছেন)',items:[
+  {k:'blockTg',t:'ব্লক পর্দায় টেলিগ্রাম বাটন',d:'ব্লক হওয়া ব্যবহারকারী এখান থেকে আপনাকে টেলিগ্রামে বার্তা পাঠাতে পারে। বার্তায় তার ছোট আইডি থাকে।'},
+  {k:'blockEmail',t:'ব্লক পর্দায় ইমেইল বাটন',d:'ব্লক হওয়া ব্যবহারকারী এখান থেকে ইমেইল পাঠাতে পারে।'}]},
  {g:'অন্যান্য',items:[
   {k:'guide',t:'"কীভাবে ব্যবহার করবেন" গাইড',d:'শুরুর পর্দার ধাপে ধাপে নির্দেশনা।'},
   {k:'saveLogin',t:'"লগইন তথ্য সেভ রাখুন" ঘর',d:'বন্ধ করলে ঘরটা সরে যায় এবং সবার ফোনে সেভ করা মোবাইল নম্বর ও পাসওয়ার্ড মুছে যায়। নিরাপত্তা সমস্যায় কাজে লাগে।',warn:true}]}
@@ -221,7 +225,7 @@ else{
 
 async function boot(){
   buildNav(); try{ const s=await getDoc(doc(db,'app','config')); saved=norm(s.exists()?s.data():null); }catch(e){ toast('সেটিং পড়া যায়নি: '+(e.code||'')); saved=norm(); }
-  state=clone(saved); renderFlags(); renderMsg(); renderBar(); loadStats(); loadLatest();
+  state=clone(saved); renderFlags(); renderLocked(); renderMsg(); renderBar(); loadStats(); loadLatest();
 }
 
 /* ---------- navigation ---------- */
@@ -233,6 +237,13 @@ function go(t){ document.querySelectorAll('.view').forEach(v=>v.classList.toggle
 window.__go=go;
 
 /* ---------- switches ---------- */
+const LOCKED=[
+  ['বিজ্ঞাপন (ব্যানার, বড় বিজ্ঞাপন, শর্ট বিজ্ঞাপন)','সম্পূর্ণ বন্ধ। আসল AdMob আইডি এলে আমাকে বলবেন, কোডে চালু করে দেব।'],
+  ['"AD / অ্যাড-ফ্রি" বাটন ও বিজ্ঞাপন-বিরতি','বিজ্ঞাপনের সঙ্গে বন্ধ। বিজ্ঞাপন চালু হলে একসাথে আসবে।'],
+  ['ডেভেলপার ডেটা টুল (স্টেশন ক্রল)','বন্ধ। নতুন ট্রেন বা স্টেশন এলে আমি সাময়িক চালু করে দেব।'],
+  ['"সেভ করা লগইন মুছুন" লিংক','লুকানো। এর কাজ এখন "লগইন তথ্য সেভ রাখুন" ঘরটাই করে।'],
+  ['অ্যাপ নিজে বন্ধ-চালু (টাইটেলে দুইবার চাপ)','শুধু পেজ রিফ্রেশ করে, পুরো অ্যাপ নয়।']];
+function renderLocked(){ const el=$('locked'); if(!el) return; el.innerHTML='<div class="card"><h3>এখন কোডে বন্ধ থাকা ফিচার</h3><p style="margin:2px 0 8px;font-size:13px;opacity:.75">এগুলো এখান থেকে চালু করা যায় না। চালু করতে চাইলে আমাকে বলবেন।</p>'+LOCKED.map(x=>`<div class="row"><div class="tx"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div><span class="st off">বন্ধ</span></div>`).join('')+'</div>'; }
 function renderFlags(){
   $('flags').innerHTML=FLAGS.map(g=>`<div class="card"><h3>${esc(g.g)}</h3>`+g.items.map(i=>{ const on=state.flags[i.k];
     return `<div class="row"><div class="tx"><b>${esc(i.t)}</b><span>${esc(i.d)}</span></div><span class="st ${on?'':'off'}" id="st_${i.k}">${on?'চালু':'বন্ধ'}</span><label class="sw${i.warn?' warn':''}"><input type="checkbox" data-k="${i.k}" ${on?'checked':''}><i></i></label></div>`; }).join('')+'</div>').join('');
