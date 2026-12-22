@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BD Train Seat Finder – ট্রেনের সিট খুঁজুন আরও সহজে</title>
+<meta name="description" content="ট্রেনের সিট ও ভাড়া স্টেশনভিত্তিক খুঁজে দেখার ফ্রি অ্যান্ড্রয়েড অ্যাপ। Find train seats and fares station by station. Free Android app.">
+<link rel="icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BD Train Seat Finder">
+<meta property="og:title" content="BD Train Seat Finder – ট্রেনের সিট খুঁজুন আরও সহজে">
+<meta property="og:description" content="প্রতিটি স্টেশনের সিট ও ভাড়া এক জায়গায়। ফ্রি অ্যান্ড্রয়েড অ্যাপ।">
+<meta property="og:image" content="https://seatfinderbd.github.io/BD-Train-Seat-Finder/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://seatfinderbd.github.io/BD-Train-Seat-Finder/">
+<meta property="og:locale" content="bn_BD">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B4F36">
+<style>
+:root{--g:#0B4F36;--g2:#0F6B4B;--soft:#E3EFE8;--ink:#14231c;--mute:#55655d;--bg:#F3F7F4;--red:#D32F2F}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Hind Siliguri",sans-serif}
+.w{max-width:720px;margin:0 auto;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.br{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--g)}.br img{width:36px;height:36px;border-radius:10px}
+.lg{border:1.5px solid var(--g);border-radius:99px;background:#fff;color:var(--g);font:inherit;font-size:14px;font-weight:600;padding:5px 14px;cursor:pointer}
+.hero{border-radius:18px;overflow:hidden;box-shadow:0 6px 22px rgba(11,79,54,.18);background:#fff}.hero img{display:block;width:100%;height:auto}
+h1{font-size:clamp(24px,6.5vw,34px);line-height:1.25;margin:22px 0 6px;color:var(--g)}
+.lead{margin:0 0 18px;color:var(--mute);font-size:17px}
+.dl{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--g2);color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:14px 28px;border-radius:99px;box-shadow:0 4px 12px rgba(11,79,54,.3)}
+.btn:active{transform:scale(.98)}
+.meta{font-size:14px;color:var(--mute);text-align:center}
+.card{background:#fff;border-radius:16px;padding:16px 18px;margin:18px 0;border:1px solid #dbe7df}
+.card h2{margin:0 0 8px;font-size:18px;color:var(--g)}
+.card ol,.card ul{margin:0;padding-left:20px}.card li{margin:0 0 6px}
+.warn{background:#FFF6E0;border-color:#F0DDA6}.warn h2{color:#7a5200}
+.feat{display:grid;gap:10px}
+.feat div{display:flex;gap:10px;align-items:flex-start}.feat i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--g);font-style:normal;text-align:center;line-height:26px;font-weight:700}
+footer{padding:8px 0 36px;text-align:center;font-size:14px;color:var(--mute)}footer a{color:var(--g2)}
+[data-l=en]{display:none}html[lang=en] [data-l=bn]{display:none}html[lang=en] [data-l=en]{display:revert}
+</style>
+</head>
+<body>
+<div class="w">
+<header><div class="br"><img src="icon.png" alt=""><span>BD Train Seat Finder</span></div><button class="lg" id="lg" type="button">English</button></header>
+
+<div class="hero"><img src="preview.jpg" alt="BD Train Seat Finder" width="1200" height="630"></div>
+
+<h1><span data-l="bn">ট্রেনের সিট খুঁজুন আরও সহজে</span><span data-l="en">Find train seats, the easy way</span></h1>
+<p class="lead"><span data-l="bn">প্রতিটি স্টেশনের সিট ও ভাড়া এক জায়গায় দেখুন। আগের স্টেশন থেকে উঠলে কোথায় টিকিট মিলছে, তাও জানুন।</span><span data-l="en">See seats and fares for every station in one place, including earlier boarding stations where tickets may be available.</span></p>
+
+<div class="dl">
+<a class="btn" id="dl" href="https://github.com/SeatFinderBD/BD-Train-Seat-Finder/releases/latest/download/BD-Train-Seat-Finder.apk">⬇ <span data-l="bn">ফ্রি ডাউনলোড (Android)</span><span data-l="en">Free download (Android)</span></a>
+<div class="meta" id="meta"><span data-l="bn">অ্যান্ড্রয়েড ৮.০ বা তার ওপরে</span><span data-l="en">Android 8.0 or newer</span></div>
+</div>
+
+<div class="card feat">
+<h2><span data-l="bn">যা যা পাবেন</span><span data-l="en">What you get</span></h2>
+<div><i>✓</i><span data-l="bn">প্রতিটি স্টেশনের ক্লাস অনুযায়ী সিট ও ভাড়া</span><span data-l="en">Seats and fares per class at every station</span></div>
+<div><i>✓</i><span data-l="bn">সবচেয়ে কম ভাড়ার বিকল্প এক নজরে</span><span data-l="en">Spot the lowest fare at a glance</span></div>
+<div><i>✓</i><span data-l="bn">টিকিট কাটতে অফিসিয়াল সাইটে সরাসরি সার্চ খোলে</span><span data-l="en">Opens a ready search on the official site to buy</span></div>
+<div><i>✓</i><span data-l="bn">বাংলা ও ইংরেজি, দুই ভাষাতেই</span><span data-l="en">Bengali and English</span></div>
+</div>
+
+<div class="card">
+<h2><span data-l="bn">ইনস্টল করার নিয়ম</span><span data-l="en">How to install</span></h2>
+<ol>
+<li><span data-l="bn">"ফ্রি ডাউনলোড" চাপুন, ফাইলটা নামবে।</span><span data-l="en">Tap "Free download". The file will download.</span></li>
+<li><span data-l="bn">নামা ফাইলটা খুলুন। ফোন "অজানা উৎস থেকে ইনস্টল" অনুমতি চাইলে এই ব্রাউজার বা ফাইল ম্যানেজারের জন্য অনুমতি দিন।</span><span data-l="en">Open the file. If the phone asks to allow installs from unknown sources, allow it for this browser or file manager.</span></li>
+<li><span data-l="bn">"ইনস্টল" চাপুন। পরে অ্যাপের ভেতর থেকেই আপডেট পাবেন।</span><span data-l="en">Tap "Install". Later updates come from inside the app.</span></li>
+</ol>
+</div>
+
+<div class="card warn">
+<h2><span data-l="bn">জেনে রাখুন</span><span data-l="en">Good to know</span></h2>
+<ul>
+<li><span data-l="bn">এটি একটি ব্যক্তিগত সহায়ক অ্যাপ। বাংলাদেশ রেলওয়ের অফিসিয়াল অ্যাপ নয়, তাদের সাথে কোনো সম্পর্কও নেই।</span><span data-l="en">This is an independent helper app. It is not an official app of Bangladesh Railway and has no connection with it.</span></li>
+<li><span data-l="bn">অ্যাপ কোনো টিকিট বিক্রি করে না। কেনা ও টাকা দেওয়া অফিসিয়াল সাইটেই হয়।</span><span data-l="en">The app does not sell tickets. Buying and payment happen on the official site.</span></li>
+<li><span data-l="bn">সিট ও ভাড়া একটা মুহূর্তের তথ্য, বদলাতে পারে। কেনার আগে অফিসিয়াল সাইটে মিলিয়ে নিন।</span><span data-l="en">Seats and fares are a snapshot and can change. Check on the official site before you buy.</span></li>
+</ul>
+</div>
+
+<footer>
+<div><a href="privacy.html"><span data-l="bn">গোপনীয়তা নীতি</span><span data-l="en">Privacy policy</span></a> · <a href="https://t.me/SeatFinderBD">Telegram</a> · <a href="mailto:seatfinderbd@gmail.com">Email</a></div>
+<div>© BD Train Seat Finder</div>
+</footer>
+</div>
+<script>
+(function(){
+var h=document.documentElement,b=document.getElementById('lg');
+function set(l){h.lang=l;b.textContent=l==='bn'?'English':'বাংলা';try{localStorage.setItem('l',l)}catch(e){}}
+try{var s=localStorage.getItem('l');if(s)set(s)}catch(e){}
+b.onclick=function(){set(h.lang==='bn'?'en':'bn')};
+fetch('https://api.github.com/repos/SeatFinderBD/BD-Train-Seat-Finder/releases/latest').then(function(r){return r.json()}).then(function(j){
+ var a=(j.assets||[])[0]; if(!a)return;
+ var mb=(a.size/1048576).toFixed(0), v=(j.name||'').replace(/^v/,'');
+ var m=document.getElementById('meta');
+ m.innerHTML='<span data-l="bn">ভার্সন '+v+' · '+mb+' MB · অ্যান্ড্রয়েড ৮.০ বা তার ওপরে</span><span data-l="en">Version '+v+' · '+mb+' MB · Android 8.0 or newer</span>';
+}).catch(function(){});
+})();
+</script>
+</body>
+</html>
