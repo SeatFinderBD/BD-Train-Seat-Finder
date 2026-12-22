@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // only the owner's verified Google account counts as admin
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'seatfinderbd@gmail.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    // switches, notice, maintenance: everyone may read, only the admin may change
+    match /app/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // blocked installs: an install may read only its own record; the admin manages the list
+    match /blocked/{id} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == id);
+      allow list, write: if isAdmin();
+    }
+
+    // one small record per install, written by the app itself (anonymous sign-in), read by the admin only
+    match /installs/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.auth != null && request.auth.uid == id
+        && request.resource.data.keys().hasOnly(['v','vc','android','model','first','last','n'])
+        && request.resource.data.keys().hasAll(['v','vc','android','model','first','last','n'])
+        && request.resource.data.first == request.time
+        && request.resource.data.last == request.time
+        && request.resource.data.n == 1
+        && request.resource.data.v is string && request.resource.data.v.size() < 30
+        && request.resource.data.vc is int
+        && request.resource.data.android is string && request.resource.data.android.size() < 30
+        && request.resource.data.model is string && request.resource.data.model.size() < 80;
+      allow update: if request.auth != null && request.auth.uid == id
+        && request.resource.data.keys().hasOnly(['v','vc','android','model','first','last','n'])
+        && request.resource.data.first == resource.data.first
+        && request.resource.data.last == request.time
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.v is string && request.resource.data.v.size() < 30
+        && request.resource.data.vc is int
+        && request.resource.data.android is string && request.resource.data.android.size() < 30
+        && request.resource.data.model is string && request.resource.data.model.size() < 80;
+    }
+
+    // history of admin changes
+    match /adminlog/{id} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

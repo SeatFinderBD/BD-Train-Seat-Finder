@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>অ্যাডমিন · BD Train Seat Finder</title>
+<link rel="icon" href="../icon.png">
+<meta name="theme-color" content="#0B4F36">
+<style>
+:root{--g:#0B4F36;--g2:#0F6B4B;--soft:#E3EFE8;--ink:#14231c;--mute:#5a6a62;--bg:#F3F7F4;--line:#dbe7df;--red:#C62828;--redbg:#FDECEA;--amb:#8a5a00;--ambbg:#FFF6E0}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Hind Siliguri",sans-serif;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.w{max-width:860px;margin:0 auto;padding:0 14px}
+button,input,textarea,select{font:inherit;color:inherit}
+.top{background:var(--g);color:#fff;position:sticky;top:0;z-index:20}
+.top .w{display:flex;align-items:center;gap:10px;height:56px}
+.top img{width:32px;height:32px;border-radius:9px}
+.top b{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{display:block;font-weight:400;font-size:12px;opacity:.8;line-height:1.1}
+.pill{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer}
+h2{font-size:19px;margin:20px 0 4px;color:var(--g)}
+.sub{margin:0 0 12px;color:var(--mute);font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.card h3{margin:0 0 2px;font-size:16px;color:var(--g)}
+.card .hint{margin:0 0 10px;font-size:13.5px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:28px;line-height:1.1;color:var(--g)}.stat span{font-size:13px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;font-size:15.5px}.row .tx span{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.row .st{font-size:12.5px;font-weight:700;color:var(--g2);min-width:34px;text-align:right}.row .st.off{color:var(--red)}
+.sw{position:relative;flex:none;width:50px;height:30px}.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:#c3cec7;transition:.18s}.sw i:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.18s}
+.sw input:checked+i{background:var(--g2)}.sw input:checked+i:after{transform:translateX(20px)}
+.sw.warn input:checked+i{background:#D9822B}
+label.f{display:block;font-size:13.5px;font-weight:600;margin:10px 0 4px}
+textarea,input[type=text],input[type=number],input[type=search],select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;outline:none}
+textarea{min-height:72px;resize:vertical}
+textarea:focus,input:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(15,107,75,.15)}
+.two{display:grid;gap:10px}@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+.btn{border:0;border-radius:99px;background:var(--g2);color:#fff;font-weight:700;padding:10px 20px;cursor:pointer}
+.btn.o{background:#fff;color:var(--g2);border:1.5px solid var(--g2)}.btn.r{background:var(--red)}.btn[disabled]{opacity:.5;cursor:default}
+.btn.s{padding:6px 14px;font-size:13.5px}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--soft);color:var(--g)}
+.chip.r{background:var(--redbg);color:var(--red)}.chip.a{background:var(--ambbg);color:var(--amb)}.chip.m{background:#eee;color:#555}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--g2)}
+.vrow{display:grid;grid-template-columns:76px 1fr 38px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.note{border-radius:12px;padding:10px 14px;font-size:13.5px;background:var(--ambbg);color:var(--amb);border:1px solid #EBCF8A;margin:10px 0}
+.note.red{background:var(--redbg);color:var(--red);border-color:#f2b8b3}.note.g{background:var(--soft);color:var(--g);border-color:#b5dcc4}
+.urow{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.urow:first-child{border-top:0}.urow .tx{flex:1;min-width:0}.urow b{display:block}.urow span{font-size:12.5px;color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;background:#c3cec7;flex:none}.dot.on{background:#2e9e5b}
+.savebar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:25;display:none}
+.savebar.on{display:block}
+.savebar .in{max-width:860px;margin:0 auto 8px;padding:10px 14px;background:#14231c;color:#fff;border-radius:16px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.savebar .in span{flex:1;font-size:14px}.savebar .btn.o{background:transparent;color:#fff;border-color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:26;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:860px;margin:0 auto;display:flex}
+nav button{flex:1;border:0;background:none;padding:8px 2px 7px;font-size:11.5px;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:23px;height:23px}nav button.on{color:var(--g2);font-weight:700}
+.view{display:none}.view.on{display:block}
+.center{max-width:440px;margin:12vh auto 0;text-align:center;padding:0 18px}
+.center img{width:84px;height:84px;border-radius:22px;box-shadow:0 4px 14px rgba(11,79,54,.25)}
+.center h1{color:var(--g);font-size:24px;margin:16px 0 6px}.center p{color:var(--mute)}
+.modal{position:fixed;inset:0;background:rgba(10,20,15,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}.modal .box{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+@media(min-width:640px){.modal{align-items:center}.modal .box{border-radius:20px}}
+.box h3{margin:0 0 8px;color:var(--g);font-size:18px}.box ul{margin:6px 0 12px;padding-left:20px}.box .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:14px;margin:6px 0}.kv span:nth-child(odd){color:var(--mute)}
+code{background:var(--soft);border-radius:6px;padding:1px 6px;font-size:13px;word-break:break-all}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14231c;color:#fff;padding:9px 18px;border-radius:99px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+a{color:var(--g2)}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links a{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;text-decoration:none;font-size:14px}
+.preview{border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:8px;border:1px solid #BCD5EE;background:#E8F1FB;color:#173B63}
+.preview.warn{background:#FFF3D6;border-color:#EBCF8A;color:#6B4A00}.preview.ok{background:#E3F3EA;border-color:#B5DCC4;color:#0B4F36}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="setup" class="center hide"><img src="../icon.png" alt=""><h1>সেটআপ বাকি</h1><p><code>admin/firebase-config.js</code> ফাইলে Firebase Web app-এর <b>apiKey</b> ও <b>appId</b> বসাতে হবে।</p></div>
+
+<div id="login" class="center hide">
+  <img src="../icon.png" alt=""><h1>অ্যাডমিন প্যানেল</h1><p>BD Train Seat Finder<br>শুধু অ্যাডমিনের জন্য</p>
+  <p><button class="btn" id="loginBtn" type="button">Google দিয়ে লগইন</button></p>
+  <p id="loginErr" style="color:var(--red);font-size:14px"></p>
+</div>
+
+<div id="deny" class="center hide"><img src="../icon.png" alt=""><h1>প্রবেশ নেই</h1><p>এই অ্যাকাউন্ট (<b id="denyMail"></b>) অ্যাডমিন নয়।</p><p><button class="btn o" id="denyOut" type="button">অন্য অ্যাকাউন্টে যান</button></p></div>
+
+<div id="app" class="hide">
+<div class="top"><div class="w"><img src="../icon.png" alt=""><b>অ্যাডমিন প্যানেল<small id="who"></small></b><button class="pill" id="out" type="button">লগআউট</button></div></div>
+<div class="w">
+
+<!-- ড্যাশবোর্ড -->
+<section class="view on" id="v-dash">
+<h2>ড্যাশবোর্ড</h2><p class="sub">অ্যাপের এখনকার অবস্থা এক নজরে।</p>
+<div class="stats" id="stats"></div>
+<div class="card"><h3>এখন কী চালু আছে</h3><p class="hint">এখান থেকে সংশ্লিষ্ট ট্যাবে যাওয়া যায়।</p><div id="status"></div></div>
+<div class="card"><h3>ভার্সন অনুযায়ী ব্যবহারকারী</h3><p class="hint" id="verHint"></p><div id="vers"></div></div>
+<div class="card"><h3>সর্বশেষ প্রকাশিত ভার্সন</h3><p id="latest" style="margin:4px 0 0">লোড হচ্ছে…</p></div>
+<div class="card"><h3>অন্যান্য কনসোল</h3><p class="hint">ব্যবহারকারীর দৈনিক সংখ্যা, সময়, দেশ ইত্যাদি বিস্তারিত দেখতে।</p>
+<div class="links"><a target="_blank" rel="noopener" href="https://console.firebase.google.com/project/bd-train-seat-finder/analytics/app/android:com.seatchecker.app/overview">Analytics</a><a target="_blank" rel="noopener" href="https://console.firebase.google.com/project/bd-train-seat-finder/firestore">Firestore ডেটা</a><a target="_blank" rel="noopener" href="https://github.com/SeatFinderBD/BD-Train-Seat-Finder/releases">রিলিজ</a></div></div>
+<div class="note g" id="dashNote"></div>
+</section>
+
+<!-- সুইচ -->
+<section class="view" id="v-sw">
+<h2>বাটন ও ফিচার</h2><p class="sub">সুইচ বন্ধ করলে অ্যাপে ওই জিনিসটা সরে যায়। নতুন ভার্সনের (v2.35+) অ্যাপে কাজ করবে।</p>
+<div id="flags"></div>
+</section>
+
+<!-- বার্তা -->
+<section class="view" id="v-msg">
+<h2>বার্তা ও নিয়ন্ত্রণ</h2><p class="sub">ব্যবহারকারীদের কিছু জানাতে বা অ্যাপ বন্ধ রাখতে।</p>
+
+<div class="card"><h3>নোটিস বার</h3><p class="hint">অ্যাপের ওপরে একটা বার্তা দেখায়। ব্যবহারকারী ✕ চাপলে ওই লেখাটা আর দেখাবে না।</p>
+<div class="row"><div class="tx"><b>নোটিস চালু</b></div><label class="sw"><input type="checkbox" id="n_on"><i></i></label></div>
+<label class="f">ধরন</label><select id="n_level"><option value="info">তথ্য (নীল)</option><option value="warn">সতর্কতা (হলুদ)</option><option value="ok">সুখবর (সবুজ)</option></select>
+<div class="two"><div><label class="f">বাংলা লেখা</label><textarea id="n_bn" placeholder="যেমন: আগামীকাল রাতে কিছুক্ষণ সিট দেখা যাবে না।"></textarea></div><div><label class="f">English text</label><textarea id="n_en" placeholder="e.g. Seats may be unavailable tomorrow night."></textarea></div></div>
+<div id="n_prev"></div></div>
+
+<div class="card"><h3>রক্ষণাবেক্ষণ (অ্যাপ সাময়িক বন্ধ)</h3><p class="hint">চালু করলে সবার অ্যাপে পুরো পর্দা জুড়ে বার্তা আসে, অ্যাপ ব্যবহার করা যায় না। জরুরি অবস্থায় (যেমন রেলওয়ে সাইট বদলেছে) ব্যবহার করুন।</p>
+<div class="row"><div class="tx"><b>রক্ষণাবেক্ষণ চালু</b><span>সাবধান: সবাই আটকে যাবে</span></div><label class="sw warn"><input type="checkbox" id="m_on"><i></i></label></div>
+<div class="two"><div><label class="f">বাংলা লেখা</label><textarea id="m_bn" placeholder="খালি রাখলে: কিছুক্ষণ পর আবার চেষ্টা করুন।"></textarea></div><div><label class="f">English text</label><textarea id="m_en"></textarea></div></div></div>
+
+<div class="card"><h3>জোর করে আপডেট</h3><p class="hint">এই ভার্সনকোডের চেয়ে পুরনো অ্যাপে "আপডেট প্রয়োজন" পর্দা আসবে। শূন্য মানে বন্ধ। কখনো সর্বশেষ প্রকাশিত ভার্সনকোডের বেশি দেবেন না, নইলে সবাই আটকে যাবে।</p>
+<label class="f">ন্যূনতম ভার্সনকোড</label><input type="number" id="minv" min="0" step="1" inputmode="numeric"><div class="sub" id="minvHint" style="margin-top:6px"></div></div>
+
+<div class="card"><h3>ব্লক করা ব্যবহারকারীর বার্তা</h3><p class="hint">ব্লক হওয়া ইনস্টলে এই লেখা দেখায়। খালি রাখলে সাধারণ বার্তা যাবে।</p>
+<div class="two"><div><label class="f">বাংলা</label><textarea id="b_bn"></textarea></div><div><label class="f">English</label><textarea id="b_en"></textarea></div></div></div>
+
+<div class="card"><h3>সব ডিফল্টে ফেরান</h3><p class="hint">সব সুইচ চালু, নোটিস ও রক্ষণাবেক্ষণ বন্ধ, ন্যূনতম ভার্সন শূন্য। ব্লক তালিকা বদলায় না। এরপর "সেভ" চাপলে কার্যকর হবে।</p><button class="btn o s" id="reset" type="button">ডিফল্ট বসান</button></div>
+</section>
+
+<!-- ব্যবহারকারী -->
+<section class="view" id="v-usr">
+<h2>ব্যবহারকারী</h2><p class="sub">প্রতিটি ইনস্টল একটা আইডি পায়। কেউ সমস্যা করলে তার আইডি দিয়ে ব্লক করুন। আনইনস্টল করে আবার ইনস্টল করলে নতুন আইডি হয়, তাই ব্লক পাকা নয়।</p>
+<div class="card"><h3>আইডি দিয়ে ব্লক</h3><p class="hint">সাপোর্ট বার্তায় আসা "ID …" এখানে বসান।</p>
+<div style="display:flex;gap:8px"><input type="text" id="blkId" placeholder="ইনস্টল আইডি" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn r" id="blkGo" type="button">ব্লক</button></div></div>
+<input type="search" id="usrQ" placeholder="ফোনের মডেল বা আইডি খুঁজুন" style="margin:6px 0">
+<div style="display:flex;gap:8px;margin:6px 0 2px;flex-wrap:wrap"><button class="btn o s" id="fAll" type="button">সব</button><button class="btn o s" id="fBlk" type="button">শুধু ব্লক</button><button class="btn o s" id="fAct" type="button">আজ সক্রিয়</button><button class="btn o s" id="usrReload" type="button">↻ রিফ্রেশ</button></div>
+<div class="card" id="usrList">লোড হচ্ছে…</div>
+<p class="sub" id="usrNote"></p>
+</section>
+
+<!-- লগ -->
+<section class="view" id="v-log">
+<h2>পরিবর্তনের ইতিহাস</h2><p class="sub">কে কখন কী বদলেছে, সর্বশেষ ৫০টি।</p>
+<div class="card" id="logList">লোড হচ্ছে…</div>
+</section>
+
+</div>
+
+<div class="savebar" id="savebar"><div class="in"><span id="saveTxt"></span><button class="btn o s" id="discard" type="button">বাতিল</button><button class="btn s" id="save" type="button">সেভ করুন</button></div></div>
+<nav><div class="in" id="nav"></div></nav>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+<div id="toast"></div>
+
+<script type="module">
+import {FIREBASE,ADMIN_EMAIL} from './firebase-config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,addDoc,deleteDoc,collection,getDocs,query,orderBy,limit,where,getCountFromServer,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const fmt=t=>{ try{ const d=t&&t.toDate?t.toDate():new Date(t); return d.toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); }catch(e){ return '–'; } };
+const ago=t=>{ try{ const d=t&&t.toDate?t.toDate():new Date(t); const m=Math.round((Date.now()-d)/60000); if(m<2) return 'এইমাত্র'; if(m<60) return bn(m)+' মিনিট আগে'; const h=Math.round(m/60); if(h<48) return bn(h)+' ঘণ্টা আগে'; return bn(Math.round(h/24))+' দিন আগে'; }catch(e){ return '–'; } };
+let toastT; const toast=m=>{ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2800); };
+
+/* ---------- features (every switch the app understands) ---------- */
+const FLAGS=[
+ {g:'যোগাযোগ',items:[
+  {k:'tg',t:'টেলিগ্রাম বাটন',d:'সাহায্য কার্ডের "টেলিগ্রামে লিখুন"। বন্ধ করলে বাটনটা সরে যায়।'},
+  {k:'email',t:'ইমেইল বাটন',d:'সাহায্য কার্ডের "ইমেইল করুন"। বন্ধ করলে বাটনটা সরে যায়।'},
+  {k:'helpCard',t:'পুরো "সাহায্য ও মতামত" কার্ড',d:'বন্ধ করলে টেলিগ্রাম, ইমেইল ও অ্যাপ শেয়ার, তিনটা বাটনসহ কার্ডটাই সরে যায়।'}]},
+ {g:'শেয়ার',items:[
+  {k:'shareApp',t:'"অ্যাপ শেয়ার করুন" বাটন',d:'সাহায্য কার্ডের নিচের বাটন, যা ডাউনলোড পেজের লিংক পাঠায়।'},
+  {k:'shareStn',t:'স্টেশনের "শেয়ার" বাটন',d:'প্রতিটি স্টেশন কার্ডের সিটের তথ্য শেয়ার করার বাটন।'}]},
+ {g:'খোঁজা ও ফলাফল',items:[
+  {k:'cheapest',t:'সবচেয়ে কম ভাড়ার বাছাই',d:'ফলাফলের ওপরের "আসন বাছুন" বাছাই ও ★ ব্যাজ।'},
+  {k:'midSwitch',t:'"মাঝের স্টেশনও দেখান" সুইচ',d:'বন্ধ করলে সুইচটা সরে যায়, মাঝের স্টেশন আর দেখা যাবে না।'},
+  {k:'swap',t:'স্টেশন অদলবদল (⇄) বাটন',d:'"কোথা থেকে" ও "কোথায়" ঘর বদলানোর গোল বাটন।'},
+  {k:'buy',t:'"টিকিট কাটুন" বাটন',d:'অফিসিয়াল সাইটে সার্চ খোলার বাটন। বন্ধ করলে ব্যবহারকারী অ্যাপ থেকে সাইটে যেতে পারবে না।'}]},
+ {g:'অন্যান্য',items:[
+  {k:'guide',t:'"কীভাবে ব্যবহার করবেন" গাইড',d:'শুরুর পর্দার ধাপে ধাপে নির্দেশনা।'},
+  {k:'saveLogin',t:'"লগইন তথ্য সেভ রাখুন" ঘর',d:'বন্ধ করলে ঘরটা সরে যায় এবং সবার ফোনে সেভ করা মোবাইল নম্বর ও পাসওয়ার্ড মুছে যায়। নিরাপত্তা সমস্যায় কাজে লাগে।',warn:true}]}
+];
+const FKEYS=FLAGS.flatMap(g=>g.items.map(i=>i.k)); const FNAME={}; FLAGS.forEach(g=>g.items.forEach(i=>FNAME[i.k]=i.t));
+const DEF=()=>({flags:Object.fromEntries(FKEYS.map(k=>[k,true])),notice:{on:false,level:'info',bn:'',en:''},maintenance:{on:false,bn:'',en:''},minVersion:0,blockedMsg:{bn:'',en:''}});
+function norm(c){ const d=DEF(); c=c||{}; FKEYS.forEach(k=>{ d.flags[k]=!(c.flags&&c.flags[k]===false); });
+  Object.assign(d.notice,c.notice||{}); Object.assign(d.maintenance,c.maintenance||{}); Object.assign(d.blockedMsg,c.blockedMsg||{});
+  d.minVersion=parseInt(c.minVersion)||0; d.notice.on=d.notice.on===true; d.maintenance.on=d.maintenance.on===true;
+  ['bn','en'].forEach(l=>{ d.notice[l]=d.notice[l]||''; d.maintenance[l]=d.maintenance[l]||''; d.blockedMsg[l]=d.blockedMsg[l]||''; }); return d; }
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+let app,auth,db,me=null,saved=norm(),state=norm(),latestCode=0,latestName='';
+let users=[],blocked=new Map(),usrFilter='all',loadedUsers=false,loadedLog=false;
+
+/* ---------- start ---------- */
+if(FIREBASE.apiKey.startsWith('PASTE')||FIREBASE.appId.startsWith('PASTE')){ $('setup').classList.remove('hide'); }
+else{
+  app=initializeApp(FIREBASE); auth=getAuth(app); db=getFirestore(app);
+  $('loginBtn').onclick=async()=>{ $('loginErr').textContent=''; const p=new GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+    try{ await signInWithPopup(auth,p); }catch(e){ if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){ try{ await signInWithRedirect(auth,p); return; }catch(x){ e=x; } }
+      if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request') $('loginErr').textContent=e.code==='auth/unauthorized-domain'?'এই ঠিকানা Firebase-এ অনুমোদিত নয় (Authentication → Settings → Authorized domains)।':'লগইন হয়নি: '+(e.code||e.message); } };
+  $('denyOut').onclick=$('out').onclick=()=>signOut(auth);
+  onAuthStateChanged(auth,u=>{ me=u; ['login','deny','app'].forEach(i=>$(i).classList.add('hide'));
+    if(!u){ $('login').classList.remove('hide'); return; }
+    if((u.email||'').toLowerCase()!==ADMIN_EMAIL||!u.emailVerified){ $('denyMail').textContent=u.email||''; $('deny').classList.remove('hide'); return; }
+    $('who').textContent=u.email; $('app').classList.remove('hide'); boot(); });
+}
+
+async function boot(){
+  buildNav(); try{ const s=await getDoc(doc(db,'app','config')); saved=norm(s.exists()?s.data():null); }catch(e){ toast('সেটিং পড়া যায়নি: '+(e.code||'')); saved=norm(); }
+  state=clone(saved); renderFlags(); renderMsg(); renderBar(); loadStats(); loadLatest();
+}
+
+/* ---------- navigation ---------- */
+const TABS=[['dash','ড্যাশবোর্ড','<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>'],['sw','সুইচ','<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3"/>'],['msg','বার্তা','<path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.3A8.5 8.5 0 1 1 21 12z"/>'],['usr','ব্যবহারকারী','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'],['log','ইতিহাস','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
+function buildNav(){ $('nav').innerHTML=TABS.map(t=>`<button type="button" data-t="${t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</button>`).join('');
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t)); go('dash'); }
+function go(t){ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t)); $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); window.scrollTo(0,0);
+  if(t==='usr'&&!loadedUsers) loadUsers(); if(t==='log'&&!loadedLog) loadLog(); if(t==='dash') renderStatus(); }
+window.__go=go;
+
+/* ---------- switches ---------- */
+function renderFlags(){
+  $('flags').innerHTML=FLAGS.map(g=>`<div class="card"><h3>${esc(g.g)}</h3>`+g.items.map(i=>{ const on=state.flags[i.k];
+    return `<div class="row"><div class="tx"><b>${esc(i.t)}</b><span>${esc(i.d)}</span></div><span class="st ${on?'':'off'}" id="st_${i.k}">${on?'চালু':'বন্ধ'}</span><label class="sw${i.warn?' warn':''}"><input type="checkbox" data-k="${i.k}" ${on?'checked':''}><i></i></label></div>`; }).join('')+'</div>').join('');
+  $('flags').querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{ state.flags[c.dataset.k]=c.checked; const s=$('st_'+c.dataset.k); s.textContent=c.checked?'চালু':'বন্ধ'; s.classList.toggle('off',!c.checked); renderBar(); });
+}
+function renderMsg(){
+  $('n_on').checked=state.notice.on; $('n_level').value=state.notice.level||'info'; $('n_bn').value=state.notice.bn; $('n_en').value=state.notice.en;
+  $('m_on').checked=state.maintenance.on; $('m_bn').value=state.maintenance.bn; $('m_en').value=state.maintenance.en;
+  $('minv').value=state.minVersion; $('b_bn').value=state.blockedMsg.bn; $('b_en').value=state.blockedMsg.en; prevNote(); minHint();
+}
+function bindMsg(){
+  const m=(id,fn)=>$(id).addEventListener('input',()=>{ fn(); prevNote(); minHint(); renderBar(); }); const c=(id,fn)=>$(id).addEventListener('change',()=>{ fn(); prevNote(); renderBar(); });
+  c('n_on',()=>state.notice.on=$('n_on').checked); c('n_level',()=>state.notice.level=$('n_level').value); m('n_bn',()=>state.notice.bn=$('n_bn').value); m('n_en',()=>state.notice.en=$('n_en').value);
+  c('m_on',()=>state.maintenance.on=$('m_on').checked); m('m_bn',()=>state.maintenance.bn=$('m_bn').value); m('m_en',()=>state.maintenance.en=$('m_en').value);
+  m('minv',()=>state.minVersion=Math.max(0,parseInt($('minv').value)||0)); m('b_bn',()=>state.blockedMsg.bn=$('b_bn').value); m('b_en',()=>state.blockedMsg.en=$('b_en').value);
+}
+bindMsg();
+function prevNote(){ const n=state.notice; const t=n.bn||n.en; $('n_prev').innerHTML=t?`<div class="preview ${n.level==='warn'?'warn':n.level==='ok'?'ok':''}"><b>প্রিভিউ${n.on?'':' (বন্ধ আছে)'}:</b> ${esc(t)}</div>`:''; }
+function minHint(){ const v=state.minVersion; let h=latestCode?`সর্বশেষ প্রকাশিত: ${esc(latestName)} (ভার্সনকোড ${bn(latestCode)})`:''; if(v&&latestCode&&v>latestCode) h+=` <b style="color:var(--red)">⚠ এটা প্রকাশিত ভার্সনের চেয়ে বেশি, সেভ করা যাবে না।</b>`; $('minvHint').innerHTML=h; }
+$('reset').onclick=()=>{ const b=state.blockedMsg; state=norm(); state.blockedMsg=b; renderFlags(); renderMsg(); renderBar(); toast('ডিফল্ট বসেছে, "সেভ" চাপুন'); };
+
+/* ---------- diff + save ---------- */
+function diff(a,b){ const o=[]; FKEYS.forEach(k=>{ if(a.flags[k]!==b.flags[k]) o.push({t:`${FNAME[k]}: ${a.flags[k]?'চালু':'বন্ধ'} → ${b.flags[k]?'চালু':'বন্ধ'}`,danger:b.flags[k]===false&&k==='saveLogin'}); });
+  const ch=(l,x,y,danger)=>{ if(x!==y) o.push({t:l,danger}); };
+  ch(`নোটিস: ${a.notice.on?'চালু':'বন্ধ'} → ${b.notice.on?'চালু':'বন্ধ'}`,a.notice.on,b.notice.on);
+  if(a.notice.bn!==b.notice.bn||a.notice.en!==b.notice.en||a.notice.level!==b.notice.level) o.push({t:'নোটিসের লেখা/ধরন বদলেছে'});
+  ch(`রক্ষণাবেক্ষণ: ${a.maintenance.on?'চালু':'বন্ধ'} → ${b.maintenance.on?'চালু':'বন্ধ'}`,a.maintenance.on,b.maintenance.on,b.maintenance.on);
+  if(a.maintenance.bn!==b.maintenance.bn||a.maintenance.en!==b.maintenance.en) o.push({t:'রক্ষণাবেক্ষণের লেখা বদলেছে'});
+  ch(`ন্যূনতম ভার্সনকোড: ${bn(a.minVersion)} → ${bn(b.minVersion)}`,a.minVersion,b.minVersion,b.minVersion>a.minVersion);
+  if(a.blockedMsg.bn!==b.blockedMsg.bn||a.blockedMsg.en!==b.blockedMsg.en) o.push({t:'ব্লক বার্তা বদলেছে'});
+  return o; }
+function renderBar(){ const d=diff(saved,state); $('savebar').classList.toggle('on',d.length>0); $('saveTxt').textContent=bn(d.length)+'টি পরিবর্তন সেভ হয়নি'; }
+$('discard').onclick=()=>{ state=clone(saved); renderFlags(); renderMsg(); renderBar(); };
+$('save').onclick=()=>{
+  const d=diff(saved,state); if(!d.length) return;
+  if(state.minVersion&&latestCode&&state.minVersion>latestCode){ modal('<h3>সেভ করা যাবে না</h3><p>ন্যূনতম ভার্সনকোড প্রকাশিত ভার্সনের ('+bn(latestCode)+') চেয়ে বেশি। এতে সবাই আটকে যাবে।</p><div class="acts"><button class="btn" id="mok">ঠিক আছে</button></div>'); $('mok').onclick=closeModal; return; }
+  const danger=d.some(x=>x.danger);
+  modal('<h3>এই পরিবর্তনগুলো সেভ হবে</h3><ul>'+d.map(x=>`<li>${x.danger?'⚠ ':''}${esc(x.t)}</li>`).join('')+'</ul>'+(danger?'<div class="note red">এতে সব ব্যবহারকারীর ওপর প্রভাব পড়বে। নিশ্চিত?</div>':'<p class="sub">ব্যবহারকারীর অ্যাপে প্রায় সাথে সাথে কার্যকর হবে।</p>')+'<div class="acts"><button class="btn o" id="mno">ফিরে যাই</button><button class="btn'+(danger?' r':'')+'" id="myes">সেভ করুন</button></div>');
+  $('mno').onclick=closeModal; $('myes').onclick=async()=>{ $('myes').disabled=true;
+    try{ await setDoc(doc(db,'app','config'),{...clone(state),updatedAt:serverTimestamp(),updatedBy:me.email});
+      await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:d.map(x=>x.t)}).catch(()=>{});
+      saved=clone(state); loadedLog=false; closeModal(); renderBar(); renderStatus(); toast('সেভ হয়েছে ✓'); }
+    catch(e){ closeModal(); toast('সেভ হয়নি: '+(e.code||e.message)); } };
+};
+
+/* ---------- modal ---------- */
+function modal(h){ $('box').innerHTML=h; $('modal').classList.add('on'); } function closeModal(){ $('modal').classList.remove('on'); }
+$('modal').onclick=e=>{ if(e.target===$('modal')) closeModal(); };
+
+/* ---------- dashboard ---------- */
+async function loadLatest(){ try{ const r=await fetch('https://api.github.com/repos/SeatFinderBD/BD-Train-Seat-Finder/releases/latest'); const j=await r.json(); latestName=j.name||j.tag_name; latestCode=parseInt(String(j.tag_name).replace(/\D/g,''))||0;
+  $('latest').innerHTML=`<b>${esc(latestName)}</b> · ভার্সনকোড ${bn(latestCode)} · ${esc(fmt(j.published_at))}`; minHint(); }catch(e){ $('latest').textContent='জানা যায়নি'; } }
+async function cnt(q){ try{ return (await getCountFromServer(q)).data().count; }catch(e){ return null; } }
+async function loadStats(){
+  const ic=collection(db,'installs'), day=86400000, now=Date.now(), since=d=>Timestamp.fromMillis(now-d*day);
+  const [t,a1,a7,a30,bl]=await Promise.all([cnt(ic),cnt(query(ic,where('last','>=',since(1)))),cnt(query(ic,where('last','>=',since(7)))),cnt(query(ic,where('last','>=',since(30)))),cnt(collection(db,'blocked'))]);
+  const v=x=>x==null?'–':bn(x);
+  $('stats').innerHTML=[['মোট ইনস্টল',t],['আজ সক্রিয় (২৪ ঘণ্টা)',a1],['৭ দিনে সক্রিয়',a7],['৩০ দিনে সক্রিয়',a30]].map(s=>`<div class="stat"><b>${v(s[1])}</b><span>${s[0]}</span></div>`).join('');
+  window.__blk=bl; renderStatus();
+  $('dashNote').innerHTML='সংখ্যাগুলো শুধু <b>v2.35 বা নতুন</b> অ্যাপ থেকে আসে, আর প্রতি ৩ ঘণ্টায় একবার হালনাগাদ হয়, তাই সামান্য কম দেখাতে পারে। সংখ্যা ফাঁকা বা "–" থাকলে Firestore চালু ও নিয়ম বসানো হয়েছে কিনা দেখুন।';
+  try{ const s=await getDocs(query(ic,orderBy('last','desc'),limit(300))); const m={}; s.forEach(d=>{ const v=d.data().v||'?'; m[v]=(m[v]||0)+1; }); const tot=s.size||1;
+    $('verHint').textContent=`সর্বশেষ ${bn(s.size)} জন সক্রিয় ব্যবহারকারীর হিসাব।`;
+    $('vers').innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="vrow"><span>v${esc(k)}</span><div class="bar"><i style="width:${Math.round(n/tot*100)}%"></i></div><b>${bn(n)}</b></div>`).join('')||'<p class="sub">এখনো কেউ নেই।</p>'; }catch(e){ $('vers').innerHTML='<p class="sub">পড়া যায়নি।</p>'; } }
+function renderStatus(){ const off=FKEYS.filter(k=>!saved.flags[k]); const go=t=>`onclick="__go('${t}')"`;
+  const r=(t,chip,tab)=>`<div class="urow" ${go(tab)}><div class="tx"><b>${t}</b></div>${chip}</div>`;
+  $('status').innerHTML=r('নোটিস বার',saved.notice.on?'<span class="chip a">চালু</span>':'<span class="chip m">বন্ধ</span>','msg')
+   +r('রক্ষণাবেক্ষণ',saved.maintenance.on?'<span class="chip r">চালু, সবাই আটকা</span>':'<span class="chip m">বন্ধ</span>','msg')
+   +r('জোর করে আপডেট',saved.minVersion?`<span class="chip a">ভার্সনকোড ${bn(saved.minVersion)}-এর নিচে বন্ধ</span>`:'<span class="chip m">বন্ধ</span>','msg')
+   +r('বন্ধ থাকা ফিচার',off.length?`<span class="chip a">${bn(off.length)}টি বন্ধ</span>`:'<span class="chip">সব চালু</span>','sw')
+   +r('ব্লক করা ইনস্টল',window.__blk?`<span class="chip r">${bn(window.__blk)}</span>`:'<span class="chip m">০</span>','usr'); }
+
+/* ---------- users ---------- */
+async function loadUsers(){
+  $('usrList').textContent='লোড হচ্ছে…';
+  try{ const [s,b]=await Promise.all([getDocs(query(collection(db,'installs'),orderBy('last','desc'),limit(300))),getDocs(collection(db,'blocked'))]);
+    users=s.docs.map(d=>({id:d.id,...d.data()})); blocked=new Map(b.docs.map(d=>[d.id,d.data()])); window.__blk=blocked.size; loadedUsers=true; renderUsers(); }
+  catch(e){ $('usrList').textContent='পড়া যায়নি: '+(e.code||e.message); } }
+function isAct(u){ try{ return Date.now()-u.last.toDate()<86400000; }catch(e){ return false; } }
+function renderUsers(){
+  const q=($('usrQ').value||'').trim().toLowerCase(); let l=users.slice();
+  blocked.forEach((v,id)=>{ if(!l.some(u=>u.id===id)) l.push({id,model:'(তালিকার বাইরে)',v:'',_ghost:true}); });
+  if(usrFilter==='blk') l=l.filter(u=>blocked.has(u.id)); if(usrFilter==='act') l=l.filter(isAct);
+  if(q) l=l.filter(u=>(u.id+' '+(u.model||'')).toLowerCase().includes(q));
+  ['fAll','fBlk','fAct'].forEach((id,i)=>{ const on=['all','blk','act'][i]===usrFilter; $(id).style.background=on?'var(--g2)':'#fff'; $(id).style.color=on?'#fff':'var(--g2)'; });
+  $('usrList').innerHTML=l.length?l.slice(0,150).map(u=>`<div class="urow" data-id="${esc(u.id)}"><span class="dot ${isAct(u)?'on':''}"></span><div class="tx"><b>${esc(u.model||'অজানা ফোন')} ${blocked.has(u.id)?'<span class="chip r">ব্লক</span>':''}</b><span>${u.v?'v'+esc(u.v)+' · ':''}${u.last?'শেষ: '+esc(ago(u.last)):''} · ${esc(u.id.slice(0,8))}…</span></div></div>`).join(''):'<p class="sub" style="margin:0">কেউ নেই।</p>';
+  $('usrList').querySelectorAll('.urow').forEach(r=>r.onclick=()=>userSheet(r.dataset.id));
+  $('usrNote').textContent=`দেখানো হচ্ছে ${bn(Math.min(l.length,150))}টি। নতুন সক্রিয়দের আগে।`; }
+$('usrQ').oninput=renderUsers; $('fAll').onclick=()=>{usrFilter='all';renderUsers()}; $('fBlk').onclick=()=>{usrFilter='blk';renderUsers()}; $('fAct').onclick=()=>{usrFilter='act';renderUsers()}; $('usrReload').onclick=loadUsers;
+function userSheet(id){ const u=users.find(x=>x.id===id)||{id}; const b=blocked.get(id);
+  modal(`<h3>${esc(u.model||'ইনস্টল')}</h3><div class="kv"><span>আইডি</span><span><code>${esc(id)}</code></span><span>ভার্সন</span><span>${u.v?'v'+esc(u.v):'–'}</span><span>অ্যান্ড্রয়েড</span><span>${esc(u.android||'–')}</span><span>প্রথম দেখা</span><span>${u.first?esc(fmt(u.first)):'–'}</span><span>শেষ দেখা</span><span>${u.last?esc(fmt(u.last))+' ('+esc(ago(u.last))+')':'–'}</span><span>অ্যাপ খোলা</span><span>${u.n?bn(u.n):'–'} বার</span></div>`
+   +(b?`<div class="note red">ব্লক করা আছে${b.note?': '+esc(b.note):''}</div>`:'<label class="f">কারণ (শুধু আপনি দেখবেন)</label><input type="text" id="bnote" maxlength="120" placeholder="যেমন: অপব্যবহার">')
+   +`<div class="acts"><button class="btn o" id="mc">বন্ধ</button>${b?'<button class="btn" id="unb">আনব্লক করুন</button>':'<button class="btn r" id="dob">ব্লক করুন</button>'}</div>`);
+  $('mc').onclick=closeModal; if(b) $('unb').onclick=()=>setBlock(id,false); else $('dob').onclick=()=>setBlock(id,true,$('bnote').value.trim()); }
+async function setBlock(id,on,note){ try{
+    if(on){ await setDoc(doc(db,'blocked',id),{at:serverTimestamp(),by:me.email,note:note||''}); blocked.set(id,{note:note||''}); await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:['ব্লক করা হলো: '+id.slice(0,8)+'…'+(note?' ('+note+')':'')]}).catch(()=>{}); toast('ব্লক হয়েছে'); }
+    else{ await deleteDoc(doc(db,'blocked',id)); blocked.delete(id); await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:['আনব্লক করা হলো: '+id.slice(0,8)+'…']}).catch(()=>{}); toast('আনব্লক হয়েছে'); }
+    window.__blk=blocked.size; loadedLog=false; closeModal(); renderUsers(); renderStatus(); }catch(e){ toast('হয়নি: '+(e.code||e.message)); } }
+$('blkGo').onclick=()=>{ const id=$('blkId').value.trim(); if(!/^[A-Za-z0-9]{20,40}$/.test(id)){ toast('আইডি ঠিক নয়'); return; }
+  modal(`<h3>ব্লক করবেন?</h3><p>আইডি: <code>${esc(id)}</code></p><label class="f">কারণ (শুধু আপনি দেখবেন)</label><input type="text" id="bnote" maxlength="120"><div class="acts"><button class="btn o" id="mc">না</button><button class="btn r" id="dob">ব্লক করুন</button></div>`);
+  $('mc').onclick=closeModal; $('dob').onclick=async()=>{ await setBlock(id,true,$('bnote').value.trim()); $('blkId').value=''; if(!loadedUsers) loadUsers(); }; };
+
+/* ---------- log ---------- */
+async function loadLog(){ try{ const s=await getDocs(query(collection(db,'adminlog'),orderBy('at','desc'),limit(50)));
+  $('logList').innerHTML=s.size?s.docs.map(d=>{ const x=d.data(); return `<div class="urow" style="cursor:default"><div class="tx"><b>${esc(fmt(x.at))}</b><span>${(x.changes||[]).map(esc).join('<br>')}</span></div></div>`; }).join(''):'<p class="sub" style="margin:0">এখনো কিছু বদলানো হয়নি।</p>'; loadedLog=true; }
+  catch(e){ $('logList').textContent='পড়া যায়নি: '+(e.code||e.message); } }
+</script>
+</body>
+</html>
