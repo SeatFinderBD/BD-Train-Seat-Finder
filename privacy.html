@@ -6,28 +6,34 @@
 <body><div class="w">
 <p><a href="./">← BD Train Seat Finder</a></p>
 <h1>গোপনীয়তা নীতি</h1>
-<p>সর্বশেষ হালনাগাদ: ২২ ডিসেম্বর ২০২৬</p>
+<p>নীতির ভার্সন ১ · সর্বশেষ হালনাগাদ: ২৩ ডিসেম্বর ২০২৬</p>
 <h2>অ্যাপ কী করে</h2><p>BD Train Seat Finder ট্রেনের সিট ও ভাড়া খুঁজে দেখায়। এটি বাংলাদেশ রেলওয়ের অফিসিয়াল অ্যাপ নয়। টিকিট কেনা ও টাকা দেওয়া অফিসিয়াল সাইটে হয়।</p>
 <h2>আপনার ফোনে যা থাকে</h2><p>লগইন অফিসিয়াল সাইটে হয়। অ্যাপ লগইনের সেশন এবং, আপনি "লগইন তথ্য সেভ রাখুন" টিক দিলে, মোবাইল নম্বর ও পাসওয়ার্ড শুধু আপনার ফোনে Android Keystore দিয়ে এনক্রিপ্ট করে রাখে। এগুলো আমাদের বা অন্য কারো কাছে পাঠানো হয় না। টিক তুলে দিলে সেভ করা তথ্য মুছে যায়। শেষ খোঁজা স্টেশন-তারিখের মতো ছোট সেটিংও ফোনেই থাকে।</p>
 <h2>যা বাইরে যায়</h2>
 <p>১. <b>রেলওয়ের সার্ভার:</b> সিট ও ভাড়া দেখতে আপনার লগইন সেশন সহ অনুরোধ অফিসিয়াল রেলওয়ে সার্ভারে যায়।</p>
 <p>২. <b>Google Firebase (Analytics ও Remote Config):</b> কতজন অ্যাপ ব্যবহার করছেন, অ্যাপের ভার্সন, ডিভাইসের ধরন ও সাধারণ ব্যবহারের তথ্য গণনার জন্য Google-এ যায়। এতে আপনার নাম, মোবাইল নম্বর বা পাসওয়ার্ড থাকে না। একই মাধ্যমে আমরা জরুরি বিজ্ঞপ্তি বা রক্ষণাবেক্ষণের বার্তা পাঠাতে পারি।</p>
-<p>৩. <b>ইনস্টল রেকর্ড (Google Firestore):</b> অ্যাপ প্রথম খুললে একটি গোপন র‍্যান্ডম আইডি (বেনামি সাইন-ইন) তৈরি হয়। সেই আইডির সাথে অ্যাপের ভার্সন, অ্যান্ড্রয়েড ভার্সন, ফোনের মডেল, প্রথম ও শেষ খোলার সময় এবং কতবার খোলা হয়েছে, এই তথ্য জমা হয়। এটা ব্যবহারকারীর সংখ্যা বোঝা এবং অপব্যবহার ঠেকাতে কোনো ইনস্টল বন্ধ করার জন্য। এতে আপনার নাম, নম্বর, পাসওয়ার্ড বা সার্চের তথ্য থাকে না। অ্যাপ ও সাইটের সেটিং (যেমন কোন বাটন দেখা যাবে, নোটিস) একই ডেটাবেস থেকে আসে।</p>
+<p>৩. <b>ইনস্টল রেকর্ড ও ব্যবহারের গণনা (Google Firestore):</b> "শুরু করুন" চাপার পরে অ্যাপ একটি গোপন র‍্যান্ডম আইডি (বেনামি সাইন-ইন) তৈরি করে। এর সঙ্গে থাকে: অ্যাপের ভার্সন, অ্যান্ড্রয়েড ভার্সন, ফোনের মডেল, প্রথম ও শেষ খোলার সময়, ফোনের একটি ডিভাইস কোড (ফোনের আইডি থেকে বানানো একমুখী হ্যাশ, যা থেকে আসল আইডি ফেরানো যায় না) এবং সাধারণ গণনা: কতবার অ্যাপ খুলেছেন, মোট কত সময় ব্যবহার করেছেন, কতবার ট্রেন ও সিট খুঁজেছেন, কতবার স্টেশন বা অ্যাপ শেয়ার করেছেন, কতবার "টিকিট কাটুন", টেলিগ্রাম বা ইমেইল বাটন চেপেছেন, কতবার ত্রুটি বা ক্র্যাশ হয়েছে (শুধু ত্রুটির ধরনের নাম, ব্যক্তিগত কিছু নয়)। এতে আপনার নাম, নম্বর, পাসওয়ার্ড, কোন ট্রেন বা স্টেশন খুঁজেছেন তা থাকে না। উদ্দেশ্য: ব্যবহারকারী গোনা, অ্যাপ ঠিক রাখা এবং অপব্যবহার হলে কোনো ইনস্টল বন্ধ করা।</p>
+<p>৩ক. <b>অ্যাডমিনের নোট:</b> অ্যাডমিন চাইলে কোনো ডিভাইসে একটি নাম-লেবেল (শুধু অ্যাডমিন দেখেন), ব্যক্তিগত বার্তা বা ফ্রি ব্যবহারের মেয়াদ বসাতে পারেন। এগুলো ওই ডিভাইসের আইডি বা ডিভাইস কোডের সঙ্গে রাখা হয়।</p>
 <p>৪. <b>আপডেট:</b> নতুন ভার্সন আছে কিনা দেখতে অ্যাপ GitHub-এর সাথে যোগাযোগ করে।</p>
+<h2>তথ্য কোথায় থাকে</h2><p>তথ্য Google Firebase-এ থাকে। আমরা এটা বিক্রি করি না, বিজ্ঞাপনদাতাকে দিই না। "শুরু করুন" চাপার আগে অ্যাপ কোনো ব্যবহার-তথ্য পাঠায় না।</p>
 <h2>বিজ্ঞাপন</h2><p>এই মুহূর্তে অ্যাপে কোনো বিজ্ঞাপন নেই। ভবিষ্যতে Google AdMob-এর বিজ্ঞাপন যোগ হলে এই নীতি হালনাগাদ করা হবে এবং প্রযোজ্য ক্ষেত্রে সম্মতি চাওয়া হবে।</p>
-<h2>আপনার নিয়ন্ত্রণ</h2><p>লগইন তথ্য সেভ রাখা বন্ধ করা যায়, অ্যাপ থেকে লগআউট করা যায়, আর অ্যাপ আনইনস্টল করলে ফোনের সব তথ্য মুছে যায়।</p>
+<h2>আপনার নিয়ন্ত্রণ</h2><p>আপনার ইনস্টল রেকর্ড মুছে ফেলতে চাইলে নিচের যোগাযোগে লিখুন (সাপোর্ট আইডিসহ)। লগইন তথ্য সেভ রাখা বন্ধ করা যায়, অ্যাপ থেকে লগআউট করা যায়, আর অ্যাপ আনইনস্টল করলে ফোনের সব তথ্য মুছে যায়।</p>
+<h2>শিশু ও নীতির পরিবর্তন</h2><p>অ্যাপটি শিশুদের জন্য বানানো নয়। নীতি বদলালে ভার্সন নম্বর ও তারিখ বদলাবে, আর অ্যাপে আবার সম্মতি চাওয়া হতে পারে।</p>
 <h2>যোগাযোগ</h2><p><a href="mailto:seatfinderbd@gmail.com">seatfinderbd@gmail.com</a> · <a href="https://t.me/SeatFinderBD">Telegram @SeatFinderBD</a></p>
 <hr>
 <h1>Privacy Policy</h1>
-<p>Last updated: 22 December 2026</p>
+<p>Policy version 1 · Last updated: 23 December 2026</p>
 <h2>What the app does</h2><p>BD Train Seat Finder shows train seats and fares. It is not an official app of Bangladesh Railway. Buying tickets and payment happen on the official site.</p>
 <h2>What stays on your phone</h2><p>You log in on the official site. The app keeps the login session and, only if "Save my login" is ticked, your mobile number and password, encrypted with the Android Keystore on your phone only. They are not sent to us or anyone else. Unticking deletes them. Small settings such as your last search also stay on the phone.</p>
 <h2>What leaves your phone</h2>
 <p>1. <b>Railway servers:</b> to show seats and fares, requests with your login session go to the official railway servers.</p>
 <p>2. <b>Google Firebase (Analytics and Remote Config):</b> general usage data such as app version, device type and how the app is used goes to Google so we can count users. It does not include your name, mobile number or password. The same service lets us send urgent notices or maintenance messages.</p>
-<p>3. <b>Install record (Google Firestore):</b> when the app first opens it creates a random anonymous ID (anonymous sign-in). Stored with it: app version, Android version, phone model, first and last open time and how many times the app was opened. This is used to count users and to switch off an install in case of abuse. It does not include your name, number, password or what you search. App settings (which buttons show, notices) are read from the same database.</p>
+<p>3. <b>Install record and usage counts (Google Firestore):</b> after you tap "Get started", the app creates a random anonymous ID (anonymous sign-in). Stored with it: app version, Android version, phone model, first and last open time, a device code (a one-way hash made from the phone's ID; the real ID cannot be recovered from it) and simple counts: how many times you opened the app, total time used, how many times you searched trains and seats, shared a station or the app, tapped "Buy ticket", Telegram or email buttons, and how many errors or crashes happened (only the name of the error type, nothing personal). It does not include your name, number, password, or which trains or stations you searched. Purpose: counting users, keeping the app working, and switching off an install in case of abuse.</p>
+<p>3a. <b>Admin notes:</b> the admin may attach a name label (seen only by the admin), a personal message or a free-use period to a device. These are stored with that device's ID or device code.</p>
 <p>4. <b>Updates:</b> the app contacts GitHub to check for a new version.</p>
+<h2>Where data is kept</h2><p>Data is kept in Google Firebase. We do not sell it or give it to advertisers. Before you tap "Get started" the app sends no usage data.</p>
 <h2>Ads</h2><p>The app currently shows no ads. If Google AdMob ads are added later, this policy will be updated and consent will be requested where required.</p>
-<h2>Your control</h2><p>You can turn off saving your login, log out, or uninstall the app, which removes all data on your phone.</p>
+<h2>Your control</h2><p>To have your install record deleted, write to us below (with your Support ID). You can turn off saving your login, log out, or uninstall the app, which removes all data on your phone.</p>
+<h2>Children and policy changes</h2><p>The app is not made for children. When the policy changes, the version number and date change, and the app may ask for your acceptance again.</p>
 <h2>Contact</h2><p><a href="mailto:seatfinderbd@gmail.com">seatfinderbd@gmail.com</a> · <a href="https://t.me/SeatFinderBD">Telegram @SeatFinderBD</a></p>
 </div></body></html>

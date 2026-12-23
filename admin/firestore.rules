@@ -25,7 +25,7 @@ service cloud.firestore {
     // one small record per install, written by the app itself (anonymous sign-in), read by the admin only
     function okCounters(d) {
       return d.keys().hasOnly(['v','vc','android','model','dk','first','last','n','crashLast',
-                               'opens','secs','find','srch','shStn','shApp','buy','tg','errs','crash'])
+                               'opens','secs','find','srch','shStn','shApp','buy','tg','em','errs','crash'])
         && d.keys().hasAll(['v','vc','android','model','first','last','n'])
         && d.v is string && d.v.size() < 30
         && d.vc is int
@@ -41,6 +41,7 @@ service cloud.firestore {
         && (!('shApp' in d) || (d.shApp is int && d.shApp >= 0 && d.shApp < 10000000))
         && (!('buy' in d) || (d.buy is int && d.buy >= 0 && d.buy < 10000000))
         && (!('tg' in d) || (d.tg is int && d.tg >= 0 && d.tg < 10000000))
+        && (!('em' in d) || (d.em is int && d.em >= 0 && d.em < 10000000))
         && (!('errs' in d) || (d.errs is int && d.errs >= 0 && d.errs < 10000000))
         && (!('crash' in d) || (d.crash is int && d.crash >= 0 && d.crash < 10000000));
     }
@@ -66,7 +67,9 @@ service cloud.firestore {
 
     // per-user info set by the admin (name, free period, personal message): the owner may read only their own
     match /userinfo/{id} {
-      allow get: if isAdmin() || (request.auth != null && request.auth.uid == id);
+      allow get: if isAdmin() || (request.auth != null && (request.auth.uid == id
+        || (exists(/databases/$(database)/documents/installs/$(request.auth.uid))
+            && get(/databases/$(database)/documents/installs/$(request.auth.uid)).data.get('dk', '') == id)));
       allow list, write: if isAdmin();
     }
 

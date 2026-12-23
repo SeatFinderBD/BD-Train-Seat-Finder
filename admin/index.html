@@ -156,7 +156,7 @@ a{color:var(--g2)}
 <div class="card"><h3>আইডি দিয়ে ব্লক</h3><p class="hint">সাপোর্ট বার্তার ৮ অক্ষরের "সাপোর্ট আইডি" বা পুরো আইডি বসান।</p>
 <div style="display:flex;gap:8px"><input type="text" id="blkId" placeholder="সাপোর্ট আইডি" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn r" id="blkGo" type="button">ব্লক</button></div></div>
 <input type="search" id="usrQ" placeholder="নাম, ফোনের মডেল বা আইডি খুঁজুন" style="margin:6px 0">
-<div class="sel"><select id="usrF"><option value="all">সব</option><option value="blk">শুধু ব্লক</option><option value="act">আজ সক্রিয়</option><option value="tg">টেলিগ্রাম চেপেছে</option><option value="tr">ফ্রি মেয়াদ দেওয়া</option><option value="nm">নাম দেওয়া</option><option value="err">এরর/ক্র্যাশ আছে</option></select>
+<div class="sel"><select id="usrF"><option value="all">সব</option><option value="blk">শুধু ব্লক</option><option value="act">আজ সক্রিয়</option><option value="tg">টেলিগ্রাম/ইমেইল চেপেছে</option><option value="tr">ফ্রি মেয়াদ দেওয়া</option><option value="nm">নাম দেওয়া</option><option value="err">এরর/ক্র্যাশ আছে</option></select>
 <select id="usrS"><option value="last">সর্বশেষ সক্রিয়</option><option value="shStn">স্টেশন শেয়ার: বেশি</option><option value="shStnA">স্টেশন শেয়ার: কম</option><option value="shApp">অ্যাপ শেয়ার: বেশি</option><option value="shAppA">অ্যাপ শেয়ার: কম</option><option value="secs">সময়: বেশি</option><option value="secsA">সময়: কম</option><option value="opens">খোলা: বেশি</option><option value="srch">সার্চ: বেশি</option><option value="buy">টিকিট বাটন: বেশি</option><option value="tg">টেলিগ্রাম: বেশি</option><option value="errs">এরর: বেশি</option></select>
 <button class="btn o s" id="usrReload" type="button">রিফ্রেশ</button></div>
 <div class="card" id="usrList">লোড হচ্ছে…</div>
@@ -334,7 +334,7 @@ function renderStatus(){ const off=FKEYS.filter(k=>!saved.flags[k]); const go=t=
    +r('ব্লক করা ইনস্টল',window.__blk?`<span class="chip r">${bn(window.__blk)}</span>`:'<span class="chip m">০</span>','usr'); }
 
 /* ---------- users ---------- */
-const CK=['opens','secs','find','srch','shStn','shApp','buy','tg','errs','crash'];
+const CK=['opens','secs','find','srch','shStn','shApp','buy','tg','em','errs','crash'];
 let groups=[],bdev=new Map(),uinfo=new Map();
 const dur=sec=>{ sec=Math.round(sec||0); if(sec<60) return bn(sec)+' সে.'; const m=Math.round(sec/60); if(m<60) return bn(m)+' মিনিট'; const h=Math.floor(m/60); return bn(h)+' ঘ. '+bn(m%60)+' মি.'; };
 function buildGroups(){
@@ -342,8 +342,8 @@ function buildGroups(){
   users.forEach(u=>{ const k=u.dk||u.id; let g=map.get(k); if(!g){ g={key:k,dk:u.dk||'',items:[]}; map.set(k,g); } g.items.push(u); });
   groups=[...map.values()].map(g=>{ g.items.sort((a,b)=>(b.last&&b.last.toMillis?b.last.toMillis():0)-(a.last&&a.last.toMillis?a.last.toMillis():0)); g.top=g.items[0];
     CK.forEach(k=>g[k]=g.items.reduce((n,u)=>n+(+u[k]||0),0));
-    g.last=g.top.last; g.info=Object.assign({},...g.items.slice().reverse().map(u=>Object.fromEntries(Object.entries(uinfo.get(u.id)||{}).filter(([k,v])=>v!==''&&v!==0&&v!=null))));
-    g.seen=Math.max(0,...g.items.map(u=>+((uinfo.get(u.id)||{}).seenTg)||0)); g.info.seenTg=g.seen; g.tgNew=Math.max(0,g.tg-g.seen);
+    g.last=g.top.last; g.info=Object.assign({},...g.items.slice().reverse().concat(g.dk?[{id:g.dk}]:[]).map(u=>Object.fromEntries(Object.entries(uinfo.get(u.id)||{}).filter(([k,v])=>v!==''&&v!==0&&v!=null))));
+    g.sup=g.tg+g.em; g.seen=Math.max(0,...g.items.map(u=>+((uinfo.get(u.id)||{}).seenTg)||0)); g.info.seenTg=g.seen; g.tgNew=Math.max(0,g.sup-g.seen);
     g.blocked=g.items.some(u=>blocked.has(u.id))||(g.dk&&bdev.has(g.dk)); g.name=g.info.name||''; g.until=g.info.until||0; return g; });
   blocked.forEach((v,id)=>{ if(!users.some(u=>u.id===id)) groups.push({key:id,dk:'',items:[{id,model:'(তালিকার বাইরে)'}],top:{id,model:'(তালিকার বাইরে)'},blocked:true,name:'',until:0,info:{},ghost:true,last:null,...Object.fromEntries(CK.map(k=>[k,0]))}); });
 }
@@ -362,7 +362,7 @@ function renderUsers(){
   const asc=so.endsWith('A'), key=so.replace(/A$/,''); l.sort((a,b)=>{ const x=key==='last'?lastMs(a):a[key], y=key==='last'?lastMs(b):b[key]; return asc?x-y:y-x; });
   window.__shown=l;
   $('usrList').innerHTML=l.length?l.slice(0,150).map(g=>{ const u=g.top, until=g.until>Date.now();
-    return `<div class="urow" data-k="${esc(g.key)}"><span class="dot ${g.items.some(isAct)?'on':''}"></span><div class="tx"><b>${esc(g.name||u.model||'অজানা ফোন')} ${g.blocked?'<span class="chip r">ব্লক</span>':''}${g.items.length>1?`<span class="chip a">${bn(g.items.length)} ইনস্টল</span> `:''}${g.tgNew>0?`<span class="chip a">নতুন টেলিগ্রাম ${bn(g.tgNew)}</span> <button class="btn o s seen" data-k="${esc(g.key)}" type="button" style="padding:2px 10px;font-size:12px">দেখেছি</button> `:''}${until?'<span class="chip m">ফ্রি মেয়াদ</span>':''}</b>
+    return `<div class="urow" data-k="${esc(g.key)}"><span class="dot ${g.items.some(isAct)?'on':''}"></span><div class="tx"><b>${esc(g.name||u.model||'অজানা ফোন')} ${g.blocked?'<span class="chip r">ব্লক</span>':''}${g.items.length>1?`<span class="chip a">${bn(g.items.length)} ইনস্টল</span> `:''}${g.tgNew>0?`<span class="chip a">নতুন টেলিগ্রাম/ইমেইল ${bn(g.tgNew)}</span> <button class="btn o s seen" data-k="${esc(g.key)}" type="button" style="padding:2px 10px;font-size:12px">দেখেছি</button> `:''}${until?'<span class="chip m">ফ্রি মেয়াদ</span>':''}</b>
     <span>${g.name?esc(u.model||'')+' · ':''}${u.v?'v'+esc(u.v)+' · ':''}${esc(ago(g.last))} · ID ${esc(u.id.slice(0,8))}</span>
     <div class="mini"><span>খোলা ${bn(g.opens)}</span><span>সময় ${dur(g.secs)}</span><span>সার্চ ${bn(g.srch)}</span><span>স্টেশন শেয়ার ${bn(g.shStn)}</span><span>অ্যাপ শেয়ার ${bn(g.shApp)}</span><span>টিকিট বাটন ${bn(g.buy)}</span>${g.errs||g.crash?`<span style="color:var(--red)">এরর ${bn(g.errs)} · ক্র্যাশ ${bn(g.crash)}</span>`:''}</div></div></div>`; }).join(''):'<p class="sub" style="margin:0">কেউ নেই।</p>';
   $('usrList').querySelectorAll('.urow').forEach(r=>r.onclick=()=>userSheet(r.dataset.k));
@@ -374,7 +374,7 @@ function userSheet(key){ const g=groups.find(x=>x.key===key); if(!g) return; con
   const m=g.info.msg||{};
   modal(`<h3>${esc(g.name||u.model||'ডিভাইস')}</h3>
   <div class="kv"><span>ফোন</span><span>${esc(u.model||'–')} · Android ${esc(u.android||'–')}</span><span>অ্যাপ</span><span>${u.v?'v'+esc(u.v):'–'}</span><span>ইনস্টল</span><span>${bn(g.items.length)}টি (প্রথম: ${esc(fmt(g.items[g.items.length-1].first))})</span><span>সাপোর্ট আইডি</span><span><code>${esc(u.id.slice(0,8))}</code></span><span>সর্বশেষ</span><span>${esc(fmt(g.last))}</span></div>
-  <div class="mini" style="margin:8px 0"><span>খোলা ${bn(g.opens)}</span><span>সময় ${dur(g.secs)}</span><span>ট্রেন খোঁজা ${bn(g.find)}</span><span>সার্চ ${bn(g.srch)}</span><span>স্টেশন শেয়ার ${bn(g.shStn)}</span><span>অ্যাপ শেয়ার ${bn(g.shApp)}</span><span>টিকিট বাটন ${bn(g.buy)}</span><span>টেলিগ্রাম ${bn(g.tg)}</span><span>এরর ${bn(g.errs)}</span><span>ক্র্যাশ ${bn(g.crash)}${u.crashLast?' ('+esc(u.crashLast)+')':''}</span></div>
+  <div class="mini" style="margin:8px 0"><span>খোলা ${bn(g.opens)}</span><span>সময় ${dur(g.secs)}</span><span>ট্রেন খোঁজা ${bn(g.find)}</span><span>সার্চ ${bn(g.srch)}</span><span>স্টেশন শেয়ার ${bn(g.shStn)}</span><span>অ্যাপ শেয়ার ${bn(g.shApp)}</span><span>টিকিট বাটন ${bn(g.buy)}</span><span>টেলিগ্রাম ${bn(g.tg)}</span><span>ইমেইল ${bn(g.em)}</span><span>এরর ${bn(g.errs)}</span><span>ক্র্যাশ ${bn(g.crash)}${u.crashLast?' ('+esc(u.crashLast)+')':''}</span></div>
   <div class="sec"><label class="f">নাম (শুধু আপনি দেখবেন)</label><input type="text" id="uName" maxlength="40" value="${esc(g.name)}"></div>
   <div class="sec"><label class="f">ফ্রি ব্যবহারের মেয়াদ: ${remT}</label><div class="two"><div><input type="number" id="uD" min="0" placeholder="দিন" inputmode="numeric"></div><div><input type="number" id="uH" min="0" max="23" placeholder="ঘণ্টা" inputmode="numeric"></div></div><p class="sub" style="margin:4px 0 0">এখন থেকে গণনা। খালি রাখলে মেয়াদ বদলাবে না। "০" দিলে মেয়াদ বাতিল।</p></div>
   <div class="sec"><label class="f">এই ব্যবহারকারীকে বার্তা পাঠান${m.bn||m.en?' (একটা বার্তা আছে)':''}</label><textarea id="uMb" placeholder="বাংলা">${esc(m.bn||'')}</textarea><textarea id="uMe" placeholder="English" style="margin-top:6px">${esc(m.en||'')}</textarea><select id="uMl" style="margin-top:6px"><option value="info">তথ্য</option><option value="warn">সতর্কতা</option><option value="ok">সুখবর</option></select><p class="sub" style="margin:4px 0 0">খালি রাখলে বার্তা সরে যায়। ব্যবহারকারী অ্যাপ খুললে দেখবে।</p></div>
@@ -390,9 +390,9 @@ async function saveInfo(g){ try{
     const bnT=$('uMb').value.trim(), enT=$('uMe').value.trim(); let msg=old.msg||null;
     if(!bnT&&!enT) msg=null; else if(!msg||msg.bn!==bnT||msg.en!==enT||msg.level!==$('uMl').value) msg={id:Date.now().toString(36),bn:bnT,en:enT,level:$('uMl').value};
     const data={name:$('uName').value.trim().slice(0,40),until,at:serverTimestamp(),by:me.email}; if(old.seenTg!=null) data.seenTg=old.seenTg; if(msg) data.msg=msg;
-    const b=writeBatch(db); g.items.forEach(u=>{ if(!g.ghost) b.set(doc(db,'userinfo',u.id),data); }); await b.commit();
+    const b=writeBatch(db); g.items.forEach(u=>{ if(!g.ghost) b.set(doc(db,'userinfo',u.id),data); }); if(g.dk&&!g.ghost) b.set(doc(db,'userinfo',g.dk),data); await b.commit();
     await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:['ব্যবহারকারীর তথ্য বদলেছে: '+g.top.id.slice(0,8)+'…']}).catch(()=>{});
-    g.items.forEach(u=>uinfo.set(u.id,{...data,at:null})); buildGroups(); closeModal(); renderUsers(); toast('সেভ হয়েছে ✓'); loadedLog=false; }
+    g.items.concat(g.dk?[{id:g.dk}]:[]).forEach(u=>uinfo.set(u.id,{...data,at:null})); buildGroups(); closeModal(); renderUsers(); toast('সেভ হয়েছে ✓'); loadedLog=false; }
   catch(e){ toast('হয়নি: '+(e.code||e.message)); } }
 async function setBlockG(g,on,note){ try{
     const b=writeBatch(db);
@@ -403,8 +403,8 @@ async function setBlockG(g,on,note){ try{
     await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:[(on?'ব্লক করা হলো: ':'আনব্লক করা হলো: ')+g.top.id.slice(0,8)+'…']}).catch(()=>{});
     window.__blk=blocked.size; loadedLog=false; buildGroups(); closeModal(); renderUsers(); renderStatus(); toast(on?'ব্লক হয়েছে':'আনব্লক হয়েছে'); }catch(e){ toast('হয়নি: '+(e.code||e.message)); } }
 async function markSeen(key){ const g=groups.find(x=>x.key===key); if(!g||g.ghost) return; try{
-    const b=writeBatch(db); g.items.forEach(u=>b.set(doc(db,'userinfo',u.id),{seenTg:g.tg,seenAt:serverTimestamp()},{merge:true})); await b.commit();
-    g.items.forEach(u=>uinfo.set(u.id,{...(uinfo.get(u.id)||{}),seenTg:g.tg})); buildGroups(); renderUsers(); toast('দেখা হয়েছে ✓'); }catch(e){ toast('হয়নি: '+(e.code||e.message)); } }
+    const b=writeBatch(db); g.items.forEach(u=>b.set(doc(db,'userinfo',u.id),{seenTg:g.sup,seenAt:serverTimestamp()},{merge:true})); if(g.dk) b.set(doc(db,'userinfo',g.dk),{seenTg:g.sup,seenAt:serverTimestamp()},{merge:true}); await b.commit();
+    g.items.forEach(u=>uinfo.set(u.id,{...(uinfo.get(u.id)||{}),seenTg:g.sup})); buildGroups(); renderUsers(); toast('দেখা হয়েছে ✓'); }catch(e){ toast('হয়নি: '+(e.code||e.message)); } }
 function delOne(g){ const u=g.top, all=g.items, n=all.length;
   modal(`<h3>${n>1?'এই ডিভাইস মুছবেন?':'এই সারি মুছবেন?'}</h3><p>${esc(g.name||u.model||'')} · ID <code>${esc(u.id.slice(0,8))}</code></p><p>${n>1?bn(n)+'টি ইনস্টলের সারি ও তাদের গণনা':'এই সারি ও এর গণনা'} তালিকা থেকে মুছবে। নাম, বার্তা ও ব্লক থাকবে। এটা এখনকার চালু ফোন হলে কিছুক্ষণ পর সারি নিজে ফিরে আসবে। তাই শুধু আর ব্যবহার হয় না এমন ডিভাইস মুছুন।</p><div class="acts"><button class="btn o" id="mc">না</button><button class="btn r" id="dy">মুছুন</button></div>`);
   $('mc').onclick=closeModal; $('dy').onclick=async()=>{ try{ const b=writeBatch(db); all.forEach(x=>b.delete(doc(db,'installs',x.id))); await b.commit(); await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:['মোছা হলো: '+u.id.slice(0,8)+'… ('+n+'টি সারি)']}).catch(()=>{}); closeModal(); toast('মোছা হয়েছে'); loadedLog=false; loadUsers(); }catch(e){ toast('হয়নি: '+(e.code||e.message)); } }; }
@@ -418,7 +418,7 @@ $('blkGo').onclick=()=>{ let id=$('blkId').value.trim(); if(!/^[A-Za-z0-9]{8,40}
 
 /* ---------- dashboard cards ---------- */
 const KP=[['use','ব্যবহার',[['opens','অ্যাপ খোলা'],['secs','মোট সময়',1],['find','ট্রেন খোঁজা'],['srch','সম্পূর্ণ সার্চ']]],
- ['act','শেয়ার ও বাটন',[['shStn','স্টেশন শেয়ার'],['shApp','অ্যাপ শেয়ার'],['buy','টিকিট বাটন'],['tg','টেলিগ্রাম বাটন']]],
+ ['act','শেয়ার ও বাটন',[['shStn','স্টেশন শেয়ার'],['shApp','অ্যাপ শেয়ার'],['buy','টিকিট বাটন'],['tg','টেলিগ্রাম বাটন'],['em','ইমেইল বাটন']]],
  ['hlt','সমস্যা',[['errs','এরর'],['crash','ক্র্যাশ']]]];
 const kpState=(()=>{ try{ return JSON.parse(localStorage.getItem('kpcl')||'{}'); }catch(e){ return {}; } })();
 function renderKpis(){ if(!loadedUsers&&!users.length) return; const act=n=>groups.filter(g=>g.last&&Date.now()-lastMs(g)<n*86400000).length;
