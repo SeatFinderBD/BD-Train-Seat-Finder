@@ -255,8 +255,8 @@ const LOCKED=[
   ['বিজ্ঞাপন (ব্যানার, বড় বিজ্ঞাপন, শর্ট বিজ্ঞাপন)','সম্পূর্ণ বন্ধ। আসল AdMob আইডি এলে আমাকে বলবেন, কোডে চালু করে দেব।'],
   ['"AD / অ্যাড-ফ্রি" বাটন ও বিজ্ঞাপন-বিরতি','বিজ্ঞাপনের সঙ্গে বন্ধ। বিজ্ঞাপন চালু হলে একসাথে আসবে।'],
   ['ডেভেলপার ডেটা টুল (স্টেশন ক্রল)','বন্ধ। নতুন ট্রেন বা স্টেশন এলে আমি সাময়িক চালু করে দেব।'],
-  ['"সেভ করা লগইন মুছুন" লিংক','লুকানো। এর কাজ এখন "লগইন তথ্য সেভ রাখুন" ঘরটাই করে।'],
-  ['অ্যাপ নিজে বন্ধ-চালু (টাইটেলে দুইবার চাপ)','শুধু পেজ রিফ্রেশ করে, পুরো অ্যাপ নয়।']];
+  ['"সেভ করা লগইন মুছুন" লিংক','দরকার নেই, তাই বন্ধ। "লগইন তথ্য সেভ রাখুন" ঘরের টিক তুললেই একই কাজ হয়।'],
+  ['অ্যাপ নিজে বন্ধ-চালু (টাইটেলে দুইবার চাপ)','দরকার নেই, তাই বন্ধ। ভুল করে চাপলে পেজ রিফ্রেশ হয়ে যেত।']];
 function renderLocked(){ const el=$('locked'); if(!el) return; el.innerHTML='<div class="card"><h3>এখন কোডে বন্ধ থাকা ফিচার</h3><p style="margin:2px 0 8px;font-size:13px;opacity:.75">এগুলো এখান থেকে চালু করা যায় না। চালু করতে চাইলে আমাকে বলবেন।</p>'+LOCKED.map(x=>`<div class="row"><div class="tx"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div><span class="st off">বন্ধ</span></div>`).join('')+'</div>'; }
 function renderFlags(){
   $('flags').innerHTML=FLAGS.map(g=>`<div class="card"><h3>${esc(g.g)}</h3>`+g.items.map(i=>{ const on=state.flags[i.k];
@@ -335,7 +335,8 @@ function renderStatus(){ const off=FKEYS.filter(k=>!saved.flags[k]); const go=t=
 
 /* ---------- users ---------- */
 const CK=['opens','secs','find','srch','shStn','shApp','buy','tg','em','errs','crash'];
-let groups=[],bdev=new Map(),uinfo=new Map();
+let groups=[],bdev=new Map(),uinfo=new Map(),loadedAt=0;
+const clock=t=>new Date(t).toLocaleTimeString('bn-BD',{timeZone:'Asia/Dhaka',hour:'numeric',minute:'2-digit'});
 const dur=sec=>{ sec=Math.round(sec||0); if(sec<60) return bn(sec)+' সে.'; const m=Math.round(sec/60); if(m<60) return bn(m)+' মিনিট'; const h=Math.floor(m/60); return bn(h)+' ঘ. '+bn(m%60)+' মি.'; };
 function buildGroups(){
   const map=new Map();
@@ -351,7 +352,7 @@ async function loadUsers(){
   $('usrList').textContent='লোড হচ্ছে…';
   try{ const [s,b,d,i]=await Promise.all([getDocs(query(collection(db,'installs'),orderBy('last','desc'),limit(500))),getDocs(collection(db,'blocked')),getDocs(collection(db,'blockedDevices')),getDocs(collection(db,'userinfo'))]);
     users=s.docs.map(x=>({id:x.id,...x.data()})); blocked=new Map(b.docs.map(x=>[x.id,x.data()])); bdev=new Map(d.docs.map(x=>[x.id,x.data()])); uinfo=new Map(i.docs.map(x=>[x.id,x.data()]));
-    window.__blk=blocked.size; buildGroups(); loadedUsers=true; renderUsers(); renderKpis(); }
+    window.__blk=blocked.size; loadedAt=Date.now(); buildGroups(); loadedUsers=true; renderUsers(); renderKpis(); }
   catch(e){ $('usrList').textContent='পড়া যায়নি: '+(e.code||e.message); } }
 const lastMs=g=>{ try{ return g.last.toMillis(); }catch(e){ return 0; } };
 const isAct=u=>{ try{ return Date.now()-u.last.toDate()<86400000; }catch(e){ return false; } };
@@ -363,17 +364,17 @@ function renderUsers(){
   window.__shown=l;
   $('usrList').innerHTML=l.length?l.slice(0,150).map(g=>{ const u=g.top, until=g.until>Date.now();
     return `<div class="urow" data-k="${esc(g.key)}"><span class="dot ${g.items.some(isAct)?'on':''}"></span><div class="tx"><b>${esc(g.name||u.model||'অজানা ফোন')} ${g.blocked?'<span class="chip r">ব্লক</span>':''}${g.items.length>1?`<span class="chip a">${bn(g.items.length)} ইনস্টল</span> `:''}${g.tgNew>0?`<span class="chip a">নতুন টেলিগ্রাম/ইমেইল ${bn(g.tgNew)}</span> <button class="btn o s seen" data-k="${esc(g.key)}" type="button" style="padding:2px 10px;font-size:12px">দেখেছি</button> `:''}${until?'<span class="chip m">ফ্রি মেয়াদ</span>':''}</b>
-    <span>${g.name?esc(u.model||'')+' · ':''}${u.v?'v'+esc(u.v)+' · ':''}${esc(ago(g.last))} · ID ${esc(u.id.slice(0,8))}</span>
+    <span>${g.name?esc(u.model||'')+' · ':''}${u.v?'v'+esc(u.v)+' · ':''}শেষ তথ্য ${esc(ago(g.last))} · ID ${esc(u.id.slice(0,8))}</span>
     <div class="mini"><span>খোলা ${bn(g.opens)}</span><span>সময় ${dur(g.secs)}</span><span>সার্চ ${bn(g.srch)}</span><span>স্টেশন শেয়ার ${bn(g.shStn)}</span><span>অ্যাপ শেয়ার ${bn(g.shApp)}</span><span>টিকিট বাটন ${bn(g.buy)}</span>${g.errs||g.crash?`<span style="color:var(--red)">এরর ${bn(g.errs)} · ক্র্যাশ ${bn(g.crash)}</span>`:''}</div></div></div>`; }).join(''):'<p class="sub" style="margin:0">কেউ নেই।</p>';
   $('usrList').querySelectorAll('.urow').forEach(r=>r.onclick=()=>userSheet(r.dataset.k));
   $('usrList').querySelectorAll('.seen').forEach(b=>b.onclick=e=>{ e.stopPropagation(); markSeen(b.dataset.k); });
-  $('usrNote').textContent=`দেখানো হচ্ছে ${bn(Math.min(l.length,150))}টি ডিভাইস (মোট ${bn(groups.length)})। গণনা শুধু v2.40+ অ্যাপ থেকে আসে।`; }
+  $('usrNote').textContent=`দেখানো হচ্ছে ${bn(Math.min(l.length,150))}টি ডিভাইস (মোট ${bn(groups.length)})। গণনা শুধু v2.40+ অ্যাপ থেকে আসে। লোড হয়েছে ${clock(loadedAt)}। অ্যাপ সর্বোচ্চ প্রতি ২০ মিনিটে তথ্য পাঠায়, তাই কিছুটা পিছিয়ে থাকতে পারে।`; }
 $('usrQ').oninput=renderUsers; $('usrF').onchange=renderUsers; $('usrS').onchange=renderUsers; $('usrReload').onclick=loadUsers;
 function userSheet(key){ const g=groups.find(x=>x.key===key); if(!g) return; const u=g.top; const rem=g.until>Date.now()?g.until-Date.now():0;
   const remT=rem?bn(Math.floor(rem/86400000))+' দিন '+bn(Math.floor(rem%86400000/3600000))+' ঘণ্টা বাকি':'নেই';
   const m=g.info.msg||{};
   modal(`<h3>${esc(g.name||u.model||'ডিভাইস')}</h3>
-  <div class="kv"><span>ফোন</span><span>${esc(u.model||'–')} · Android ${esc(u.android||'–')}</span><span>অ্যাপ</span><span>${u.v?'v'+esc(u.v):'–'}</span><span>ইনস্টল</span><span>${bn(g.items.length)}টি (প্রথম: ${esc(fmt(g.items[g.items.length-1].first))})</span><span>সাপোর্ট আইডি</span><span><code>${esc(u.id.slice(0,8))}</code></span><span>সর্বশেষ</span><span>${esc(fmt(g.last))}</span></div>
+  <div class="kv"><span>ফোন</span><span>${esc(u.model||'–')} · Android ${esc(u.android||'–')}</span><span>অ্যাপ</span><span>${u.v?'v'+esc(u.v):'–'}</span><span>ইনস্টল</span><span>${bn(g.items.length)}টি (প্রথম: ${esc(fmt(g.items[g.items.length-1].first))})</span><span>সাপোর্ট আইডি</span><span><code>${esc(u.id.slice(0,8))}</code></span><span>শেষ তথ্য এসেছে</span><span>${esc(fmt(g.last))} (${esc(ago(g.last))})</span></div>
   <div class="mini" style="margin:8px 0"><span>খোলা ${bn(g.opens)}</span><span>সময় ${dur(g.secs)}</span><span>ট্রেন খোঁজা ${bn(g.find)}</span><span>সার্চ ${bn(g.srch)}</span><span>স্টেশন শেয়ার ${bn(g.shStn)}</span><span>অ্যাপ শেয়ার ${bn(g.shApp)}</span><span>টিকিট বাটন ${bn(g.buy)}</span><span>টেলিগ্রাম ${bn(g.tg)}</span><span>ইমেইল ${bn(g.em)}</span><span>এরর ${bn(g.errs)}</span><span>ক্র্যাশ ${bn(g.crash)}${u.crashLast?' ('+esc(u.crashLast)+')':''}</span></div>
   <div class="sec"><label class="f">নাম (শুধু আপনি দেখবেন)</label><input type="text" id="uName" maxlength="40" value="${esc(g.name)}"></div>
   <div class="sec"><label class="f">ফ্রি ব্যবহারের মেয়াদ: ${remT}</label><div class="two"><div><input type="number" id="uD" min="0" placeholder="দিন" inputmode="numeric"></div><div><input type="number" id="uH" min="0" max="23" placeholder="ঘণ্টা" inputmode="numeric"></div></div><p class="sub" style="margin:4px 0 0">এখন থেকে গণনা। খালি রাখলে মেয়াদ বদলাবে না। "০" দিলে মেয়াদ বাতিল।</p></div>
@@ -426,7 +427,8 @@ function renderKpis(){ if(!loadedUsers&&!users.length) return; const act=n=>grou
   const dev=[['ডিভাইস',groups.length],['৭ দিনে সক্রিয়',act(7)],['একাধিক ইনস্টল',groups.filter(g=>g.items.length>1).length],['ব্লক ডিভাইস',groups.filter(g=>g.blocked).length]];
   const cards=[['dev','ডিভাইস',dev.map(x=>[x[0],bn(x[1])])]].concat(KP.map(c=>[c[0],c[1],c[2].map(x=>[x[1],x[2]?dur(sum(x[0])):bn(sum(x[0]))])]));
   $('kpis').innerHTML=cards.map(c=>`<div class="card kpi ${kpState[c[0]]?'cl':''}" data-c="${c[0]}"><div class="kpih"><h3>${esc(c[1])}</h3><i>▾</i></div><div class="kpib"><div class="kg">${c[2].map(x=>`<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')}</div></div></div>`).join('')
-   +`<p class="sub">সংখ্যা সর্বশেষ ${bn(users.length)}টি ইনস্টল থেকে, শুধু v2.40+ অ্যাপের গণনা। একই ফোনের একাধিক ইনস্টল এক ডিভাইস।</p>`;
+   +`<p class="sub">সংখ্যা সর্বশেষ ${bn(users.length)}টি ইনস্টল থেকে, শুধু v2.40+ অ্যাপের গণনা। একই ফোনের একাধিক ইনস্টল এক ডিভাইস। অ্যাপ সর্বোচ্চ প্রতি ২০ মিনিটে তথ্য পাঠায়, তাই সংখ্যা কিছুটা পিছিয়ে থাকতে পারে।<br><b>তথ্য লোড হয়েছে: ${clock(loadedAt)}</b> <button class="btn o s" id="kpiRe" type="button" style="margin-left:6px">রিফ্রেশ</button></p>`;
+  $('kpiRe').onclick=()=>{ loadStats(); loadUsers(); toast('রিফ্রেশ হচ্ছে…'); };
   $('kpis').querySelectorAll('.kpih').forEach(h=>h.onclick=()=>{ const c=h.parentNode; c.classList.toggle('cl'); kpState[c.dataset.c]=c.classList.contains('cl'); try{ localStorage.setItem('kpcl',JSON.stringify(kpState)); }catch(e){} }); }
 
 /* ---------- log ---------- */
