@@ -78,6 +78,12 @@ a{color:var(--g2)}
 .preview{border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:8px;border:1px solid #BCD5EE;background:#E8F1FB;color:#173B63}
 .preview.warn{background:#FFF3D6;border-color:#EBCF8A;color:#6B4A00}.preview.ok{background:#E3F3EA;border-color:#B5DCC4;color:#0B4F36}
 .hide{display:none!important}
+.kpih{display:flex;align-items:center;gap:8px;cursor:pointer}.kpih h3{flex:1;margin:0}.kpih i{font-style:normal;color:var(--mute);font-size:18px;transition:.15s}.kpi.cl .kpih i{transform:rotate(-90deg)}.kpi.cl .kpib{display:none}
+.kpib{margin-top:10px}.kg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:640px){.kg{grid-template-columns:repeat(4,1fr)}}
+.kg div{background:var(--bg);border-radius:12px;padding:9px 11px}.kg b{display:block;font-size:22px;color:var(--g);line-height:1.15}.kg span{font-size:12.5px;color:var(--mute)}
+.sel{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}.sel select{flex:1;min-width:140px}
+.mini{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.sec{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 </style>
 </head>
 <body>
@@ -100,6 +106,7 @@ a{color:var(--g2)}
 <section class="view on" id="v-dash">
 <h2>ড্যাশবোর্ড</h2><p class="sub">অ্যাপের এখনকার অবস্থা এক নজরে।</p>
 <div class="stats" id="stats"></div>
+<div id="kpis"></div>
 <div class="card"><h3>এখন কী চালু আছে</h3><p class="hint">এখান থেকে সংশ্লিষ্ট ট্যাবে যাওয়া যায়।</p><div id="status"></div></div>
 <div class="card"><h3>ভার্সন অনুযায়ী ব্যবহারকারী</h3><p class="hint" id="verHint"></p><div id="vers"></div></div>
 <div class="card"><h3>সর্বশেষ প্রকাশিত ভার্সন</h3><p id="latest" style="margin:4px 0 0">লোড হচ্ছে…</p></div>
@@ -132,6 +139,11 @@ a{color:var(--g2)}
 <div class="card"><h3>জোর করে আপডেট</h3><p class="hint">এই ভার্সনকোডের চেয়ে পুরনো অ্যাপে "আপডেট প্রয়োজন" পর্দা আসবে। শূন্য মানে বন্ধ। কখনো সর্বশেষ প্রকাশিত ভার্সনকোডের বেশি দেবেন না, নইলে সবাই আটকে যাবে।</p>
 <label class="f">ন্যূনতম ভার্সনকোড</label><input type="number" id="minv" min="0" step="1" inputmode="numeric"><div class="sub" id="minvHint" style="margin-top:6px"></div></div>
 
+<div class="card"><h3>ফ্রি ব্যবহারের মেয়াদ</h3><p class="hint">চালু করলে নতুন ইনস্টলে প্রথম খোলার পর এই সময় পর্যন্ত অ্যাপ চলবে, তারপর পর্দা আসবে। যাকে আলাদা মেয়াদ দিয়েছেন (ইউজার ট্যাব), সে ওই মেয়াদ পাবে। এখন বন্ধ রাখুন, শুধু বিকল্প হিসেবে আছে।</p>
+<div class="row"><div class="tx"><b>ফ্রি মেয়াদ চালু</b><span>সাবধান: মেয়াদ শেষে ব্যবহারকারী আটকে যাবে</span></div><label class="sw warn"><input type="checkbox" id="t_on"><i></i></label></div>
+<div class="two"><div><label class="f">দিন</label><input type="number" id="t_d" min="0" step="1" inputmode="numeric"></div><div><label class="f">ঘণ্টা</label><input type="number" id="t_h" min="0" max="23" step="1" inputmode="numeric"></div></div>
+<div class="two"><div><label class="f">মেয়াদ শেষের বার্তা (বাংলা)</label><textarea id="t_bn" placeholder="খালি রাখলে সাধারণ বার্তা"></textarea></div><div><label class="f">English</label><textarea id="t_en"></textarea></div></div></div>
+
 <div class="card"><h3>ব্লক করা ব্যবহারকারীর বার্তা</h3><p class="hint">ব্লক হওয়া ইনস্টলে এই লেখা দেখায়। খালি রাখলে সাধারণ বার্তা যাবে।</p>
 <div class="two"><div><label class="f">বাংলা</label><textarea id="b_bn"></textarea></div><div><label class="f">English</label><textarea id="b_en"></textarea></div></div></div>
 
@@ -140,11 +152,13 @@ a{color:var(--g2)}
 
 <!-- ব্যবহারকারী -->
 <section class="view" id="v-usr">
-<h2>ব্যবহারকারী</h2><p class="sub">প্রতিটি ইনস্টল একটা আইডি পায়। কেউ সমস্যা করলে তার আইডি দিয়ে ব্লক করুন। আনইনস্টল করে আবার ইনস্টল করলে নতুন আইডি হয়, তাই ব্লক পাকা নয়।</p>
-<div class="card"><h3>আইডি দিয়ে ব্লক</h3><p class="hint">সাপোর্ট বার্তায় আসা "ID …" এখানে বসান।</p>
-<div style="display:flex;gap:8px"><input type="text" id="blkId" placeholder="ইনস্টল আইডি" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn r" id="blkGo" type="button">ব্লক</button></div></div>
-<input type="search" id="usrQ" placeholder="ফোনের মডেল বা আইডি খুঁজুন" style="margin:6px 0">
-<div style="display:flex;gap:8px;margin:6px 0 2px;flex-wrap:wrap"><button class="btn o s" id="fAll" type="button">সব</button><button class="btn o s" id="fBlk" type="button">শুধু ব্লক</button><button class="btn o s" id="fAct" type="button">আজ সক্রিয়</button><button class="btn o s" id="usrReload" type="button">↻ রিফ্রেশ</button></div>
+<h2>ব্যবহারকারী</h2><p class="sub">একই ফোনে একাধিকবার ইনস্টল করলে এক ডিভাইস হিসেবে দেখায়। নাম দিন, ফ্রি মেয়াদ বা বার্তা দিন, ব্লক করুন।</p>
+<div class="card"><h3>আইডি দিয়ে ব্লক</h3><p class="hint">সাপোর্ট বার্তার ৮ অক্ষরের "সাপোর্ট আইডি" বা পুরো আইডি বসান।</p>
+<div style="display:flex;gap:8px"><input type="text" id="blkId" placeholder="সাপোর্ট আইডি" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn r" id="blkGo" type="button">ব্লক</button></div></div>
+<input type="search" id="usrQ" placeholder="নাম, ফোনের মডেল বা আইডি খুঁজুন" style="margin:6px 0">
+<div class="sel"><select id="usrF"><option value="all">সব</option><option value="blk">শুধু ব্লক</option><option value="act">আজ সক্রিয়</option><option value="tg">টেলিগ্রাম চেপেছে</option><option value="tr">ফ্রি মেয়াদ দেওয়া</option><option value="nm">নাম দেওয়া</option><option value="err">এরর/ক্র্যাশ আছে</option></select>
+<select id="usrS"><option value="last">সর্বশেষ সক্রিয়</option><option value="shStn">স্টেশন শেয়ার: বেশি</option><option value="shStnA">স্টেশন শেয়ার: কম</option><option value="shApp">অ্যাপ শেয়ার: বেশি</option><option value="shAppA">অ্যাপ শেয়ার: কম</option><option value="secs">সময়: বেশি</option><option value="secsA">সময়: কম</option><option value="opens">খোলা: বেশি</option><option value="srch">সার্চ: বেশি</option><option value="buy">টিকিট বাটন: বেশি</option><option value="tg">টেলিগ্রাম: বেশি</option><option value="errs">এরর: বেশি</option></select>
+<button class="btn o s" id="usrReload" type="button">রিফ্রেশ</button></div>
 <div class="card" id="usrList">লোড হচ্ছে…</div>
 <p class="sub" id="usrNote"></p>
 </section>
@@ -168,7 +182,7 @@ a{color:var(--g2)}
 import {FIREBASE,ADMIN_EMAIL} from './firebase-config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,setDoc,addDoc,deleteDoc,collection,getDocs,query,orderBy,limit,where,getCountFromServer,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,setDoc,addDoc,deleteDoc,collection,getDocs,query,orderBy,limit,where,getCountFromServer,serverTimestamp,Timestamp,writeBatch} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,11 +213,11 @@ const FLAGS=[
   {k:'saveLogin',t:'"লগইন তথ্য সেভ রাখুন" ঘর',d:'বন্ধ করলে ঘরটা সরে যায় এবং সবার ফোনে সেভ করা মোবাইল নম্বর ও পাসওয়ার্ড মুছে যায়। নিরাপত্তা সমস্যায় কাজে লাগে।',warn:true}]}
 ];
 const FKEYS=FLAGS.flatMap(g=>g.items.map(i=>i.k)); const FNAME={}; FLAGS.forEach(g=>g.items.forEach(i=>FNAME[i.k]=i.t));
-const DEF=()=>({flags:Object.fromEntries(FKEYS.map(k=>[k,true])),notice:{on:false,level:'info',bn:'',en:''},maintenance:{on:false,bn:'',en:''},minVersion:0,blockedMsg:{bn:'',en:''}});
+const DEF=()=>({flags:Object.fromEntries(FKEYS.map(k=>[k,true])),notice:{on:false,level:'info',bn:'',en:''},maintenance:{on:false,bn:'',en:''},minVersion:0,blockedMsg:{bn:'',en:''},trial:{on:false,days:7,hours:0},trialMsg:{bn:'',en:''}});
 function norm(c){ const d=DEF(); c=c||{}; FKEYS.forEach(k=>{ d.flags[k]=!(c.flags&&c.flags[k]===false); });
-  Object.assign(d.notice,c.notice||{}); Object.assign(d.maintenance,c.maintenance||{}); Object.assign(d.blockedMsg,c.blockedMsg||{});
+  Object.assign(d.notice,c.notice||{}); Object.assign(d.maintenance,c.maintenance||{}); Object.assign(d.blockedMsg,c.blockedMsg||{}); Object.assign(d.trial,c.trial||{}); Object.assign(d.trialMsg,c.trialMsg||{}); d.trial.on=d.trial.on===true; d.trial.days=Math.max(0,parseInt(d.trial.days)||0); d.trial.hours=Math.max(0,Math.min(23,parseInt(d.trial.hours)||0));
   d.minVersion=parseInt(c.minVersion)||0; d.notice.on=d.notice.on===true; d.maintenance.on=d.maintenance.on===true;
-  ['bn','en'].forEach(l=>{ d.notice[l]=d.notice[l]||''; d.maintenance[l]=d.maintenance[l]||''; d.blockedMsg[l]=d.blockedMsg[l]||''; }); return d; }
+  ['bn','en'].forEach(l=>{ d.notice[l]=d.notice[l]||''; d.maintenance[l]=d.maintenance[l]||''; d.blockedMsg[l]=d.blockedMsg[l]||''; d.trialMsg[l]=d.trialMsg[l]||''; }); return d; }
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 let app,auth,db,me=null,saved=norm(),state=norm(),latestCode=0,latestName='';
@@ -252,13 +266,13 @@ function renderFlags(){
 function renderMsg(){
   $('n_on').checked=state.notice.on; $('n_level').value=state.notice.level||'info'; $('n_bn').value=state.notice.bn; $('n_en').value=state.notice.en;
   $('m_on').checked=state.maintenance.on; $('m_bn').value=state.maintenance.bn; $('m_en').value=state.maintenance.en;
-  $('minv').value=state.minVersion; $('b_bn').value=state.blockedMsg.bn; $('b_en').value=state.blockedMsg.en; prevNote(); minHint();
+  $('minv').value=state.minVersion; $('b_bn').value=state.blockedMsg.bn; $('b_en').value=state.blockedMsg.en; $('t_on').checked=state.trial.on; $('t_d').value=state.trial.days; $('t_h').value=state.trial.hours; $('t_bn').value=state.trialMsg.bn; $('t_en').value=state.trialMsg.en; prevNote(); minHint();
 }
 function bindMsg(){
   const m=(id,fn)=>$(id).addEventListener('input',()=>{ fn(); prevNote(); minHint(); renderBar(); }); const c=(id,fn)=>$(id).addEventListener('change',()=>{ fn(); prevNote(); renderBar(); });
   c('n_on',()=>state.notice.on=$('n_on').checked); c('n_level',()=>state.notice.level=$('n_level').value); m('n_bn',()=>state.notice.bn=$('n_bn').value); m('n_en',()=>state.notice.en=$('n_en').value);
   c('m_on',()=>state.maintenance.on=$('m_on').checked); m('m_bn',()=>state.maintenance.bn=$('m_bn').value); m('m_en',()=>state.maintenance.en=$('m_en').value);
-  m('minv',()=>state.minVersion=Math.max(0,parseInt($('minv').value)||0)); m('b_bn',()=>state.blockedMsg.bn=$('b_bn').value); m('b_en',()=>state.blockedMsg.en=$('b_en').value);
+  m('minv',()=>state.minVersion=Math.max(0,parseInt($('minv').value)||0)); c('t_on',()=>state.trial.on=$('t_on').checked); m('t_d',()=>state.trial.days=Math.max(0,parseInt($('t_d').value)||0)); m('t_h',()=>state.trial.hours=Math.max(0,Math.min(23,parseInt($('t_h').value)||0))); m('t_bn',()=>state.trialMsg.bn=$('t_bn').value); m('t_en',()=>state.trialMsg.en=$('t_en').value); m('b_bn',()=>state.blockedMsg.bn=$('b_bn').value); m('b_en',()=>state.blockedMsg.en=$('b_en').value);
 }
 bindMsg();
 function prevNote(){ const n=state.notice; const t=n.bn||n.en; $('n_prev').innerHTML=t?`<div class="preview ${n.level==='warn'?'warn':n.level==='ok'?'ok':''}"><b>প্রিভিউ${n.on?'':' (বন্ধ আছে)'}:</b> ${esc(t)}</div>`:''; }
@@ -273,6 +287,9 @@ function diff(a,b){ const o=[]; FKEYS.forEach(k=>{ if(a.flags[k]!==b.flags[k]) o
   ch(`রক্ষণাবেক্ষণ: ${a.maintenance.on?'চালু':'বন্ধ'} → ${b.maintenance.on?'চালু':'বন্ধ'}`,a.maintenance.on,b.maintenance.on,b.maintenance.on);
   if(a.maintenance.bn!==b.maintenance.bn||a.maintenance.en!==b.maintenance.en) o.push({t:'রক্ষণাবেক্ষণের লেখা বদলেছে'});
   ch(`ন্যূনতম ভার্সনকোড: ${bn(a.minVersion)} → ${bn(b.minVersion)}`,a.minVersion,b.minVersion,b.minVersion>a.minVersion);
+  ch(`ফ্রি মেয়াদ: ${a.trial.on?'চালু':'বন্ধ'} → ${b.trial.on?'চালু':'বন্ধ'}`,a.trial.on,b.trial.on,b.trial.on);
+  if(a.trial.days!==b.trial.days||a.trial.hours!==b.trial.hours) o.push({t:`ফ্রি মেয়াদ: ${bn(b.trial.days)} দিন ${bn(b.trial.hours)} ঘণ্টা`,danger:b.trial.on});
+  if(a.trialMsg.bn!==b.trialMsg.bn||a.trialMsg.en!==b.trialMsg.en) o.push({t:'ফ্রি মেয়াদের বার্তা বদলেছে'});
   if(a.blockedMsg.bn!==b.blockedMsg.bn||a.blockedMsg.en!==b.blockedMsg.en) o.push({t:'ব্লক বার্তা বদলেছে'});
   return o; }
 function renderBar(){ const d=diff(saved,state); $('savebar').classList.toggle('on',d.length>0); $('saveTxt').textContent=bn(d.length)+'টি পরিবর্তন সেভ হয়নি'; }
@@ -302,7 +319,7 @@ async function loadStats(){
   const [t,a1,a7,a30,bl]=await Promise.all([cnt(ic),cnt(query(ic,where('last','>=',since(1)))),cnt(query(ic,where('last','>=',since(7)))),cnt(query(ic,where('last','>=',since(30)))),cnt(collection(db,'blocked'))]);
   const v=x=>x==null?'–':bn(x);
   $('stats').innerHTML=[['মোট ইনস্টল',t],['আজ সক্রিয় (২৪ ঘণ্টা)',a1],['৭ দিনে সক্রিয়',a7],['৩০ দিনে সক্রিয়',a30]].map(s=>`<div class="stat"><b>${v(s[1])}</b><span>${s[0]}</span></div>`).join('');
-  window.__blk=bl; renderStatus();
+  window.__blk=bl; renderStatus(); if(!loadedUsers) loadUsers();
   $('dashNote').innerHTML='সংখ্যাগুলো শুধু <b>v2.35 বা নতুন</b> অ্যাপ থেকে আসে, আর প্রতি ৩ ঘণ্টায় একবার হালনাগাদ হয়, তাই সামান্য কম দেখাতে পারে। সংখ্যা ফাঁকা বা "–" থাকলে Firestore চালু ও নিয়ম বসানো হয়েছে কিনা দেখুন।';
   try{ const s=await getDocs(query(ic,orderBy('last','desc'),limit(300))); const m={}; s.forEach(d=>{ const v=d.data().v||'?'; m[v]=(m[v]||0)+1; }); const tot=s.size||1;
     $('verHint').textContent=`সর্বশেষ ${bn(s.size)} জন সক্রিয় ব্যবহারকারীর হিসাব।`;
@@ -313,37 +330,96 @@ function renderStatus(){ const off=FKEYS.filter(k=>!saved.flags[k]); const go=t=
    +r('রক্ষণাবেক্ষণ',saved.maintenance.on?'<span class="chip r">চালু, সবাই আটকা</span>':'<span class="chip m">বন্ধ</span>','msg')
    +r('জোর করে আপডেট',saved.minVersion?`<span class="chip a">ভার্সনকোড ${bn(saved.minVersion)}-এর নিচে বন্ধ</span>`:'<span class="chip m">বন্ধ</span>','msg')
    +r('বন্ধ থাকা ফিচার',off.length?`<span class="chip a">${bn(off.length)}টি বন্ধ</span>`:'<span class="chip">সব চালু</span>','sw')
+   +r('ফ্রি মেয়াদ',saved.trial.on?`<span class="chip a">${bn(saved.trial.days)} দিন ${bn(saved.trial.hours)} ঘণ্টা</span>`:'<span class="chip m">বন্ধ</span>','msg')
    +r('ব্লক করা ইনস্টল',window.__blk?`<span class="chip r">${bn(window.__blk)}</span>`:'<span class="chip m">০</span>','usr'); }
 
 /* ---------- users ---------- */
+const CK=['opens','secs','find','srch','shStn','shApp','buy','tg','errs','crash'];
+let groups=[],bdev=new Map(),uinfo=new Map();
+const dur=sec=>{ sec=Math.round(sec||0); if(sec<60) return bn(sec)+' সে.'; const m=Math.round(sec/60); if(m<60) return bn(m)+' মিনিট'; const h=Math.floor(m/60); return bn(h)+' ঘ. '+bn(m%60)+' মি.'; };
+function buildGroups(){
+  const map=new Map();
+  users.forEach(u=>{ const k=u.dk||u.id; let g=map.get(k); if(!g){ g={key:k,dk:u.dk||'',items:[]}; map.set(k,g); } g.items.push(u); });
+  groups=[...map.values()].map(g=>{ g.items.sort((a,b)=>(b.last&&b.last.toMillis?b.last.toMillis():0)-(a.last&&a.last.toMillis?a.last.toMillis():0)); g.top=g.items[0];
+    CK.forEach(k=>g[k]=g.items.reduce((n,u)=>n+(+u[k]||0),0));
+    g.last=g.top.last; g.info=uinfo.get(g.top.id)||{};
+    g.blocked=g.items.some(u=>blocked.has(u.id))||(g.dk&&bdev.has(g.dk)); g.name=g.info.name||''; g.until=g.info.until||0; return g; });
+  blocked.forEach((v,id)=>{ if(!users.some(u=>u.id===id)) groups.push({key:id,dk:'',items:[{id,model:'(তালিকার বাইরে)'}],top:{id,model:'(তালিকার বাইরে)'},blocked:true,name:'',until:0,info:{},ghost:true,last:null,...Object.fromEntries(CK.map(k=>[k,0]))}); });
+}
 async function loadUsers(){
   $('usrList').textContent='লোড হচ্ছে…';
-  try{ const [s,b]=await Promise.all([getDocs(query(collection(db,'installs'),orderBy('last','desc'),limit(300))),getDocs(collection(db,'blocked'))]);
-    users=s.docs.map(d=>({id:d.id,...d.data()})); blocked=new Map(b.docs.map(d=>[d.id,d.data()])); window.__blk=blocked.size; loadedUsers=true; renderUsers(); }
+  try{ const [s,b,d,i]=await Promise.all([getDocs(query(collection(db,'installs'),orderBy('last','desc'),limit(500))),getDocs(collection(db,'blocked')),getDocs(collection(db,'blockedDevices')),getDocs(collection(db,'userinfo'))]);
+    users=s.docs.map(x=>({id:x.id,...x.data()})); blocked=new Map(b.docs.map(x=>[x.id,x.data()])); bdev=new Map(d.docs.map(x=>[x.id,x.data()])); uinfo=new Map(i.docs.map(x=>[x.id,x.data()]));
+    window.__blk=blocked.size; buildGroups(); loadedUsers=true; renderUsers(); renderKpis(); }
   catch(e){ $('usrList').textContent='পড়া যায়নি: '+(e.code||e.message); } }
-function isAct(u){ try{ return Date.now()-u.last.toDate()<86400000; }catch(e){ return false; } }
+const lastMs=g=>{ try{ return g.last.toMillis(); }catch(e){ return 0; } };
+const isAct=u=>{ try{ return Date.now()-u.last.toDate()<86400000; }catch(e){ return false; } };
 function renderUsers(){
-  const q=($('usrQ').value||'').trim().toLowerCase(); let l=users.slice();
-  blocked.forEach((v,id)=>{ if(!l.some(u=>u.id===id)) l.push({id,model:'(তালিকার বাইরে)',v:'',_ghost:true}); });
-  if(usrFilter==='blk') l=l.filter(u=>blocked.has(u.id)); if(usrFilter==='act') l=l.filter(isAct);
-  if(q) l=l.filter(u=>(u.id+' '+(u.model||'')).toLowerCase().includes(q));
-  ['fAll','fBlk','fAct'].forEach((id,i)=>{ const on=['all','blk','act'][i]===usrFilter; $(id).style.background=on?'var(--g2)':'#fff'; $(id).style.color=on?'#fff':'var(--g2)'; });
-  $('usrList').innerHTML=l.length?l.slice(0,150).map(u=>`<div class="urow" data-id="${esc(u.id)}"><span class="dot ${isAct(u)?'on':''}"></span><div class="tx"><b>${esc(u.model||'অজানা ফোন')} ${blocked.has(u.id)?'<span class="chip r">ব্লক</span>':''}</b><span>${u.v?'v'+esc(u.v)+' · ':''}${u.last?'শেষ: '+esc(ago(u.last)):''} · ${esc(u.id.slice(0,8))}…</span></div></div>`).join(''):'<p class="sub" style="margin:0">কেউ নেই।</p>';
-  $('usrList').querySelectorAll('.urow').forEach(r=>r.onclick=()=>userSheet(r.dataset.id));
-  $('usrNote').textContent=`দেখানো হচ্ছে ${bn(Math.min(l.length,150))}টি। নতুন সক্রিয়দের আগে।`; }
-$('usrQ').oninput=renderUsers; $('fAll').onclick=()=>{usrFilter='all';renderUsers()}; $('fBlk').onclick=()=>{usrFilter='blk';renderUsers()}; $('fAct').onclick=()=>{usrFilter='act';renderUsers()}; $('usrReload').onclick=loadUsers;
-function userSheet(id){ const u=users.find(x=>x.id===id)||{id}; const b=blocked.get(id);
-  modal(`<h3>${esc(u.model||'ইনস্টল')}</h3><div class="kv"><span>আইডি</span><span><code>${esc(id)}</code></span><span>ভার্সন</span><span>${u.v?'v'+esc(u.v):'–'}</span><span>অ্যান্ড্রয়েড</span><span>${esc(u.android||'–')}</span><span>প্রথম দেখা</span><span>${u.first?esc(fmt(u.first)):'–'}</span><span>শেষ দেখা</span><span>${u.last?esc(fmt(u.last))+' ('+esc(ago(u.last))+')':'–'}</span><span>অ্যাপ খোলা</span><span>${u.n?bn(u.n):'–'} বার</span></div>`
-   +(b?`<div class="note red">ব্লক করা আছে${b.note?': '+esc(b.note):''}</div>`:'<label class="f">কারণ (শুধু আপনি দেখবেন)</label><input type="text" id="bnote" maxlength="120" placeholder="যেমন: অপব্যবহার">')
-   +`<div class="acts"><button class="btn o" id="mc">বন্ধ</button>${b?'<button class="btn" id="unb">আনব্লক করুন</button>':'<button class="btn r" id="dob">ব্লক করুন</button>'}</div>`);
-  $('mc').onclick=closeModal; if(b) $('unb').onclick=()=>setBlock(id,false); else $('dob').onclick=()=>setBlock(id,true,$('bnote').value.trim()); }
-async function setBlock(id,on,note){ try{
-    if(on){ await setDoc(doc(db,'blocked',id),{at:serverTimestamp(),by:me.email,note:note||''}); blocked.set(id,{note:note||''}); await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:['ব্লক করা হলো: '+id.slice(0,8)+'…'+(note?' ('+note+')':'')]}).catch(()=>{}); toast('ব্লক হয়েছে'); }
-    else{ await deleteDoc(doc(db,'blocked',id)); blocked.delete(id); await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:['আনব্লক করা হলো: '+id.slice(0,8)+'…']}).catch(()=>{}); toast('আনব্লক হয়েছে'); }
-    window.__blk=blocked.size; loadedLog=false; closeModal(); renderUsers(); renderStatus(); }catch(e){ toast('হয়নি: '+(e.code||e.message)); } }
-$('blkGo').onclick=()=>{ const id=$('blkId').value.trim(); if(!/^[A-Za-z0-9]{20,40}$/.test(id)){ toast('আইডি ঠিক নয়'); return; }
-  modal(`<h3>ব্লক করবেন?</h3><p>আইডি: <code>${esc(id)}</code></p><label class="f">কারণ (শুধু আপনি দেখবেন)</label><input type="text" id="bnote" maxlength="120"><div class="acts"><button class="btn o" id="mc">না</button><button class="btn r" id="dob">ব্লক করুন</button></div>`);
-  $('mc').onclick=closeModal; $('dob').onclick=async()=>{ await setBlock(id,true,$('bnote').value.trim()); $('blkId').value=''; if(!loadedUsers) loadUsers(); }; };
+  const q=($('usrQ').value||'').trim().toLowerCase(), f=$('usrF').value, so=$('usrS').value; let l=groups.slice();
+  if(f==='blk') l=l.filter(g=>g.blocked); if(f==='act') l=l.filter(g=>g.items.some(isAct)); if(f==='tg') l=l.filter(g=>g.tg>0); if(f==='tr') l=l.filter(g=>g.until>0); if(f==='nm') l=l.filter(g=>g.name); if(f==='err') l=l.filter(g=>g.errs>0||g.crash>0);
+  if(q) l=l.filter(g=>(g.name+' '+g.items.map(u=>(u.model||'')+' '+u.id).join(' ')).toLowerCase().includes(q));
+  const asc=so.endsWith('A'), key=so.replace(/A$/,''); l.sort((a,b)=>{ const x=key==='last'?lastMs(a):a[key], y=key==='last'?lastMs(b):b[key]; return asc?x-y:y-x; });
+  window.__shown=l;
+  $('usrList').innerHTML=l.length?l.slice(0,150).map(g=>{ const u=g.top, until=g.until>Date.now();
+    return `<div class="urow" data-k="${esc(g.key)}"><span class="dot ${g.items.some(isAct)?'on':''}"></span><div class="tx"><b>${esc(g.name||u.model||'অজানা ফোন')} ${g.blocked?'<span class="chip r">ব্লক</span>':''}${g.items.length>1?`<span class="chip a">${bn(g.items.length)} ইনস্টল</span> `:''}${g.tg>0?`<span class="chip">টেলিগ্রাম ${bn(g.tg)}</span> `:''}${until?'<span class="chip m">ফ্রি মেয়াদ</span>':''}</b>
+    <span>${g.name?esc(u.model||'')+' · ':''}${u.v?'v'+esc(u.v)+' · ':''}${esc(ago(g.last))} · ID ${esc(u.id.slice(0,8))}</span>
+    <div class="mini"><span>খোলা ${bn(g.opens)}</span><span>সময় ${dur(g.secs)}</span><span>সার্চ ${bn(g.srch)}</span><span>স্টেশন শেয়ার ${bn(g.shStn)}</span><span>অ্যাপ শেয়ার ${bn(g.shApp)}</span><span>টিকিট বাটন ${bn(g.buy)}</span>${g.errs||g.crash?`<span style="color:var(--red)">এরর ${bn(g.errs)} · ক্র্যাশ ${bn(g.crash)}</span>`:''}</div></div></div>`; }).join(''):'<p class="sub" style="margin:0">কেউ নেই।</p>';
+  $('usrList').querySelectorAll('.urow').forEach(r=>r.onclick=()=>userSheet(r.dataset.k));
+  $('usrNote').textContent=`দেখানো হচ্ছে ${bn(Math.min(l.length,150))}টি ডিভাইস (মোট ${bn(groups.length)})। গণনা শুধু v2.40+ অ্যাপ থেকে আসে।`; }
+$('usrQ').oninput=renderUsers; $('usrF').onchange=renderUsers; $('usrS').onchange=renderUsers; $('usrReload').onclick=loadUsers;
+function userSheet(key){ const g=groups.find(x=>x.key===key); if(!g) return; const u=g.top; const rem=g.until>Date.now()?g.until-Date.now():0;
+  const remT=rem?bn(Math.floor(rem/86400000))+' দিন '+bn(Math.floor(rem%86400000/3600000))+' ঘণ্টা বাকি':'নেই';
+  const m=g.info.msg||{};
+  modal(`<h3>${esc(g.name||u.model||'ডিভাইস')}</h3>
+  <div class="kv"><span>ফোন</span><span>${esc(u.model||'–')} · Android ${esc(u.android||'–')}</span><span>অ্যাপ</span><span>${u.v?'v'+esc(u.v):'–'}</span><span>ইনস্টল</span><span>${bn(g.items.length)}টি (প্রথম: ${esc(fmt(g.items[g.items.length-1].first))})</span><span>সাপোর্ট আইডি</span><span><code>${esc(u.id.slice(0,8))}</code></span><span>সর্বশেষ</span><span>${esc(fmt(g.last))}</span></div>
+  <div class="mini" style="margin:8px 0"><span>খোলা ${bn(g.opens)}</span><span>সময় ${dur(g.secs)}</span><span>ট্রেন খোঁজা ${bn(g.find)}</span><span>সার্চ ${bn(g.srch)}</span><span>স্টেশন শেয়ার ${bn(g.shStn)}</span><span>অ্যাপ শেয়ার ${bn(g.shApp)}</span><span>টিকিট বাটন ${bn(g.buy)}</span><span>টেলিগ্রাম ${bn(g.tg)}</span><span>এরর ${bn(g.errs)}</span><span>ক্র্যাশ ${bn(g.crash)}${u.crashLast?' ('+esc(u.crashLast)+')':''}</span></div>
+  <div class="sec"><label class="f">নাম (শুধু আপনি দেখবেন)</label><input type="text" id="uName" maxlength="40" value="${esc(g.name)}"></div>
+  <div class="sec"><label class="f">ফ্রি ব্যবহারের মেয়াদ: ${remT}</label><div class="two"><div><input type="number" id="uD" min="0" placeholder="দিন" inputmode="numeric"></div><div><input type="number" id="uH" min="0" max="23" placeholder="ঘণ্টা" inputmode="numeric"></div></div><p class="sub" style="margin:4px 0 0">এখন থেকে গণনা। খালি রাখলে মেয়াদ বদলাবে না। "০" দিলে মেয়াদ বাতিল।</p></div>
+  <div class="sec"><label class="f">এই ব্যবহারকারীকে বার্তা পাঠান${m.bn||m.en?' (একটা বার্তা আছে)':''}</label><textarea id="uMb" placeholder="বাংলা">${esc(m.bn||'')}</textarea><textarea id="uMe" placeholder="English" style="margin-top:6px">${esc(m.en||'')}</textarea><select id="uMl" style="margin-top:6px"><option value="info">তথ্য</option><option value="warn">সতর্কতা</option><option value="ok">সুখবর</option></select><p class="sub" style="margin:4px 0 0">খালি রাখলে বার্তা সরে যায়। ব্যবহারকারী অ্যাপ খুললে দেখবে।</p></div>
+  ${g.blocked?`<div class="note red">ব্লক করা আছে${(blocked.get(u.id)||{}).note?': '+esc(blocked.get(u.id).note):''}${g.dk&&bdev.has(g.dk)?' (ডিভাইস ব্লক)':''}</div>`:'<label class="f">ব্লকের কারণ (শুধু আপনি দেখবেন)</label><input type="text" id="bnote" maxlength="120">'}
+  <div class="acts"><button class="btn o" id="mc">বন্ধ</button>${g.items.length>1?'<button class="btn o" id="udel">পুরনো ইনস্টল মুছুন</button>':''}${g.blocked?'<button class="btn o" id="unb">আনব্লক</button>':'<button class="btn r" id="dob">ব্লক</button>'}<button class="btn" id="usv">সেভ</button></div>`);
+  $('uMl').value=m.level||'info'; $('mc').onclick=closeModal;
+  $('usv').onclick=()=>saveInfo(g);
+  if(g.blocked) $('unb').onclick=()=>setBlockG(g,false); else $('dob').onclick=()=>setBlockG(g,true,$('bnote').value.trim());
+  if($('udel')) $('udel').onclick=()=>delOld(g); }
+async function saveInfo(g){ try{
+    const old=g.info||{}; let until=old.until||0; const dv=$('uD').value.trim(), hv=$('uH').value.trim();
+    if(dv!==''||hv!==''){ const d=parseInt(dv)||0,h=parseInt(hv)||0; until=(d||h)?Date.now()+d*86400000+h*3600000:0; }
+    const bnT=$('uMb').value.trim(), enT=$('uMe').value.trim(); let msg=old.msg||null;
+    if(!bnT&&!enT) msg=null; else if(!msg||msg.bn!==bnT||msg.en!==enT||msg.level!==$('uMl').value) msg={id:Date.now().toString(36),bn:bnT,en:enT,level:$('uMl').value};
+    const data={name:$('uName').value.trim().slice(0,40),until,at:serverTimestamp(),by:me.email}; if(msg) data.msg=msg;
+    const b=writeBatch(db); g.items.forEach(u=>{ if(!g.ghost) b.set(doc(db,'userinfo',u.id),data); }); await b.commit();
+    await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:['ব্যবহারকারীর তথ্য বদলেছে: '+g.top.id.slice(0,8)+'…']}).catch(()=>{});
+    g.items.forEach(u=>uinfo.set(u.id,{...data,at:null})); buildGroups(); closeModal(); renderUsers(); toast('সেভ হয়েছে ✓'); loadedLog=false; }
+  catch(e){ toast('হয়নি: '+(e.code||e.message)); } }
+async function setBlockG(g,on,note){ try{
+    const b=writeBatch(db);
+    if(on){ g.items.forEach(u=>b.set(doc(db,'blocked',u.id),{at:serverTimestamp(),by:me.email,note:note||''})); if(g.dk) b.set(doc(db,'blockedDevices',g.dk),{at:serverTimestamp(),by:me.email,note:note||''}); }
+    else{ g.items.forEach(u=>b.delete(doc(db,'blocked',u.id))); if(g.dk) b.delete(doc(db,'blockedDevices',g.dk)); }
+    await b.commit();
+    g.items.forEach(u=>on?blocked.set(u.id,{note:note||''}):blocked.delete(u.id)); if(g.dk) on?bdev.set(g.dk,{}):bdev.delete(g.dk);
+    await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:[(on?'ব্লক করা হলো: ':'আনব্লক করা হলো: ')+g.top.id.slice(0,8)+'…']}).catch(()=>{});
+    window.__blk=blocked.size; loadedLog=false; buildGroups(); closeModal(); renderUsers(); renderStatus(); toast(on?'ব্লক হয়েছে':'আনব্লক হয়েছে'); }catch(e){ toast('হয়নি: '+(e.code||e.message)); } }
+function delOld(g){ const old=g.items.slice(1);
+  modal(`<h3>পুরনো ইনস্টল মুছবেন?</h3><p>এই ডিভাইসের সবচেয়ে নতুন ইনস্টল থাকবে, বাকি ${bn(old.length)}টি তালিকা থেকে মুছে যাবে। পুরনো গণনাও মুছে যাবে।</p><div class="acts"><button class="btn o" id="mc">না</button><button class="btn r" id="dy">মুছুন</button></div>`);
+  $('mc').onclick=closeModal; $('dy').onclick=async()=>{ try{ const b=writeBatch(db); old.forEach(u=>{ b.delete(doc(db,'installs',u.id)); b.delete(doc(db,'userinfo',u.id)); }); await b.commit(); closeModal(); toast('মোছা হয়েছে'); loadUsers(); }catch(e){ toast('হয়নি: '+(e.code||e.message)); } }; }
+$('blkGo').onclick=()=>{ let id=$('blkId').value.trim(); if(!/^[A-Za-z0-9]{8,40}$/.test(id)){ toast('আইডি ঠিক নয়'); return; }
+  if(!loadedUsers){ toast('আগে তালিকা লোড হচ্ছে, আবার চাপুন'); loadUsers(); return; }
+  const g=groups.find(x=>x.items.some(u=>u.id===id||(id.length===8&&u.id.startsWith(id)))); if(!g){ toast('এই আইডি তালিকায় নেই'); return; }
+  $('blkId').value=''; userSheet(g.key); };
+
+/* ---------- dashboard cards ---------- */
+const KP=[['use','ব্যবহার',[['opens','অ্যাপ খোলা'],['secs','মোট সময়',1],['find','ট্রেন খোঁজা'],['srch','সম্পূর্ণ সার্চ']]],
+ ['act','শেয়ার ও বাটন',[['shStn','স্টেশন শেয়ার'],['shApp','অ্যাপ শেয়ার'],['buy','টিকিট বাটন'],['tg','টেলিগ্রাম বাটন']]],
+ ['hlt','সমস্যা',[['errs','এরর'],['crash','ক্র্যাশ']]]];
+const kpState=(()=>{ try{ return JSON.parse(localStorage.getItem('kpcl')||'{}'); }catch(e){ return {}; } })();
+function renderKpis(){ if(!loadedUsers&&!users.length) return; const act=n=>groups.filter(g=>g.last&&Date.now()-lastMs(g)<n*86400000).length;
+  const sum=k=>groups.reduce((n,g)=>n+(g[k]||0),0);
+  const dev=[['ডিভাইস',groups.length],['৭ দিনে সক্রিয়',act(7)],['একাধিক ইনস্টল',groups.filter(g=>g.items.length>1).length],['ব্লক ডিভাইস',groups.filter(g=>g.blocked).length]];
+  const cards=[['dev','ডিভাইস',dev.map(x=>[x[0],bn(x[1])])]].concat(KP.map(c=>[c[0],c[1],c[2].map(x=>[x[1],x[2]?dur(sum(x[0])):bn(sum(x[0]))])]));
+  $('kpis').innerHTML=cards.map(c=>`<div class="card kpi ${kpState[c[0]]?'cl':''}" data-c="${c[0]}"><div class="kpih"><h3>${esc(c[1])}</h3><i>▾</i></div><div class="kpib"><div class="kg">${c[2].map(x=>`<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')}</div></div></div>`).join('')
+   +`<p class="sub">সংখ্যা সর্বশেষ ${bn(users.length)}টি ইনস্টল থেকে, শুধু v2.40+ অ্যাপের গণনা। একই ফোনের একাধিক ইনস্টল এক ডিভাইস।</p>`;
+  $('kpis').querySelectorAll('.kpih').forEach(h=>h.onclick=()=>{ const c=h.parentNode; c.classList.toggle('cl'); kpState[c.dataset.c]=c.classList.contains('cl'); try{ localStorage.setItem('kpcl',JSON.stringify(kpState)); }catch(e){} }); }
 
 /* ---------- log ---------- */
 async function loadLog(){ try{ const s=await getDocs(query(collection(db,'adminlog'),orderBy('at','desc'),limit(50)));
