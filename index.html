@@ -34,10 +34,7 @@ html[lang=bn] .seg [data-set=bn],html[lang=en] .seg [data-set=en]{color:#fff}
 .seg button:focus-visible{outline:2px solid var(--g3);outline-offset:2px}
 /* hero */
 .hero{position:relative;border-radius:20px;overflow:hidden;height:min(62vw,330px);min-height:210px;background:#0B4F36 url(img/hero.jpg) 18% 55%/cover no-repeat;box-shadow:0 8px 24px rgba(11,79,54,.2)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,79,54,0) 35%,rgba(7,48,33,.88) 100%)}
-.hero .tag{position:absolute;z-index:1;left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:12px;color:#fff}
-.hero .tag img{width:56px;height:56px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.35);flex:none}
-.hero .tag b{display:block;font-size:19px;line-height:1.2}.hero .tag small{display:block;font-size:13px;opacity:.9;margin-top:2px}
+.only{margin:0 0 10px;text-align:center;font-weight:700;font-size:14.5px;color:var(--g);background:var(--soft);border-radius:99px;padding:8px 14px}
 h1{font-size:clamp(25px,6.8vw,36px);line-height:1.25;margin:22px 0 8px;color:var(--g)}
 .lead{margin:0 0 18px;color:var(--mute);font-size:17px}
 /* download */
@@ -86,6 +83,16 @@ h1{font-size:clamp(25px,6.8vw,36px);line-height:1.25;margin:22px 0 8px;color:var
 .know h2{margin:0 0 6px;font-size:18px;color:#6B4A00}.know ul{margin:0;padding-left:18px;color:#5E4300;font-size:15px}.know li{margin:0 0 5px}
 footer{padding:26px 0 40px;text-align:center;font-size:14px;color:var(--mute)}footer a{color:var(--g2);text-decoration:none;font-weight:600}footer .sep{margin:0 8px;opacity:.5}
 html[lang=bn] [data-l=en],html[lang=en] [data-l=bn]{display:none!important}
+.cmp{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:14.5px}
+.cmp th,.cmp td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:center}.cmp tbody th{text-align:left;font-weight:600;padding-left:14px;line-height:1.45}
+.cmp thead th{font-size:13px;color:var(--g);width:23%}.cmp i{font-style:normal;font-weight:800;font-size:19px}.cmp .y{color:var(--g3)}.cmp .x{color:#77827c}
+.dots{display:flex;justify-content:center;margin-bottom:4px}.dots button{width:32px;height:32px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dots button::after{content:"";width:9px;height:9px;border-radius:99px;background:#B9C9BF;transition:width .2s}.dots button[aria-current=true]::after{width:22px;background:var(--g2)}
+.fb{text-align:center}.btn2{display:inline-block;padding:12px 22px;border:1.5px solid var(--g2);border-radius:99px;color:var(--g2);text-decoration:none;font-weight:700}
+.stick{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:flex;justify-content:center;transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility .25s;z-index:5}
+.stick.on{transform:none;visibility:visible}.stick .btn{font-size:17px;padding:12px 20px}footer{padding-bottom:96px}
+@media(min-width:620px){.stick{display:none}.dots{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -95,9 +102,8 @@ html[lang=bn] [data-l=en],html[lang=en] [data-l=bn]{display:none!important}
  <div class="seg" id="seg" role="group" aria-label="Language / ভাষা"><i></i><button type="button" data-set="bn">বাংলা</button><button type="button" data-set="en">EN</button></div>
 </header>
 
-<div class="hero" role="img" aria-label="BD Train Seat Finder">
- <div class="tag"><img src="icon.png" alt=""><div><b>BD Train Seat Finder</b><small><span data-l="bn">ফ্রি অ্যান্ড্রয়েড অ্যাপ</span><span data-l="en">Free Android app</span></small></div></div>
-</div>
+<p class="only"><span data-l="bn">শুধু সিট খোঁজা ও ভাড়া দেখার অ্যাপ</span><span data-l="en">Only for finding seats and checking fares</span></p>
+<div class="hero" role="img" aria-label="Train"></div>
 
 <h1><span data-l="bn">ট্রেনের সিট খুঁজুন আরও সহজে</span><span data-l="en">Find train seats, the easy way</span></h1>
 <p class="lead"><span data-l="bn">প্রতিটি স্টেশনের সিট ও ভাড়া এক জায়গায় দেখুন। আগের স্টেশন থেকে উঠলে কোথায় টিকিট মিলছে, তাও জানুন।</span><span data-l="en">See seats and fares for every station in one place, including earlier boarding stations where tickets may be available.</span></p>
@@ -111,13 +117,35 @@ html[lang=bn] [data-l=en],html[lang=en] [data-l=bn]{display:none!important}
 <section class="sec">
  <h2><span data-l="bn">যা যা পাবেন</span><span data-l="en">What you get</span></h2>
  <div class="feat">
-  <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h7a3 3 0 013 3v6H7zM5 13h14v3a2 2 0 01-2 2H7a2 2 0 01-2-2zM8 18v2M16 18v2"/></svg></div><b><span data-l="bn">ক্লাস অনুযায়ী সিট ও ভাড়া</span><span data-l="en">Seats and fares per class</span></b><span><span data-l="bn">প্রতিটি স্টেশনে আলাদা করে দেখুন।</span><span data-l="en">Shown for every station.</span></span></div>
-  <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg></div><b><span data-l="bn">সবচেয়ে কম ভাড়া</span><span data-l="en">Lowest fare</span></b><span><span data-l="bn">পছন্দের আসনে সস্তা বিকল্প এক নজরে।</span><span data-l="en">The cheapest option for your seat class.</span></span></div>
-  <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 010 6H9a3 3 0 000 6h6.5"/></svg></div><b><span data-l="bn">আগের স্টেশন থেকে উঠে</span><span data-l="en">Board earlier</span></b><span><span data-l="bn">আগের স্টেশনে টিকিট মিললে জানিয়ে দেয়।</span><span data-l="en">Shows where tickets exist at earlier stations.</span></span></div>
-  <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></div><b><span data-l="bn">অফিসিয়াল সাইটে সরাসরি সার্চ</span><span data-l="en">Straight to the official site</span></b><span><span data-l="bn">কেনার সময় সার্চ তৈরি হয়ে খোলে।</span><span data-l="en">A ready search opens when you buy.</span></span></div>
-  <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></div><b><span data-l="bn">বন্ধুকে শেয়ার</span><span data-l="en">Share with friends</span></b><span><span data-l="bn">সিট, সময় ও ভাড়া এক বার্তায়।</span><span data-l="en">Seats, times and fares in one message.</span></span></div>
-  <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><b><span data-l="bn">বাংলা ও ইংরেজি</span><span data-l="en">Bengali and English</span></b><span><span data-l="bn">এক ছোঁয়ায় ভাষা বদলান।</span><span data-l="en">Switch the language in one tap.</span></span></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h7a3 3 0 013 3v6H7zM5 13h14v3a2 2 0 01-2 2H7a2 2 0 01-2-2zM8 18v2M16 18v2"/></svg></div><b><span data-l="bn">সিট ও ভাড়া</span><span data-l="en">Seats and fares</span></b><span><span data-l="bn">প্রতিটি স্টেশনের</span><span data-l="en">For every station</span></span></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg></div><b><span data-l="bn">সবচেয়ে কম ভাড়া</span><span data-l="en">Lowest fare</span></b><span><span data-l="bn">এক নজরে</span><span data-l="en">At a glance</span></span></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 010 6H9a3 3 0 000 6h6.5"/></svg></div><b><span data-l="bn">আগে ও মাঝের স্টেশন</span><span data-l="en">Other stations</span></b><span><span data-l="bn">বিকল্প টিকিট খোঁজা</span><span data-l="en">Find other tickets</span></span></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></div><b><span data-l="bn">শেয়ার</span><span data-l="en">Share</span></b><span><span data-l="bn">এক বার্তায়</span><span data-l="en">In one message</span></span></div>
  </div>
+</section>
+
+<section class="sec">
+ <h2><span data-l="bn">৩ ধাপে কীভাবে কাজ করে</span><span data-l="en">How it works in 3 steps</span></h2>
+ <ol class="steps">
+  <li><span class="n"><span data-l="bn">১</span><span data-l="en">1</span></span><div><b><span data-l="bn">লগইন করুন</span><span data-l="en">Log in</span></b><span class="d"><span data-l="bn">রেলওয়ের অ্যাকাউন্টে।</span><span data-l="en">With your railway account.</span></span></div></li>
+  <li><span class="n"><span data-l="bn">২</span><span data-l="en">2</span></span><div><b><span data-l="bn">ট্রেন বাছুন</span><span data-l="en">Pick a train</span></b><span class="d"><span data-l="bn">সিট ও ভাড়া দেখুন।</span><span data-l="en">See seats and fares.</span></span></div></li>
+  <li><span class="n"><span data-l="bn">৩</span><span data-l="en">3</span></span><div><b><span data-l="bn">টিকিট কাটুন</span><span data-l="en">Buy the ticket</span></b><span class="d"><span data-l="bn">অফিসিয়াল সাইটে।</span><span data-l="en">On the official site.</span></span></div></li>
+ </ol>
+</section>
+
+<section class="sec">
+ <h2><span data-l="bn">অফিসিয়াল সাইটে একা, নাকি অ্যাপের সাহায্যে</span><span data-l="en">Official site alone, or with the app</span></h2>
+ <table class="cmp">
+  <thead><tr><td></td><th scope="col"><span data-l="bn">শুধু সাইট</span><span data-l="en">Site alone</span></th><th scope="col"><span data-l="bn">অ্যাপসহ</span><span data-l="en">With app</span></th></tr></thead>
+  <tbody>
+   <tr><th scope="row"><span data-l="bn">প্রতিটি স্টেশনের সিট এক তালিকায়</span><span data-l="en">Every station in one list</span></th><td><i class="x" role="img" aria-label="No / না">✗</i></td><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td></tr>
+   <tr><th scope="row"><span data-l="bn">আগের ও পরের স্টেশনের টিকিট একসাথে</span><span data-l="en">Earlier and later stations together</span></th><td><i class="x" role="img" aria-label="No / না">✗</i></td><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td></tr>
+   <tr><th scope="row"><span data-l="bn">মাঝের স্টেশন থেকে বিকল্প খোঁজা</span><span data-l="en">Try in-between stations</span></th><td><i class="x" role="img" aria-label="No / না">✗</i></td><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td></tr>
+   <tr><th scope="row"><span data-l="bn">সবচেয়ে কম ভাড়ায় চিহ্ন</span><span data-l="en">Lowest fare marked</span></th><td><i class="x" role="img" aria-label="No / না">✗</i></td><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td></tr>
+   <tr><th scope="row"><span data-l="bn">টিকিট কেনা</span><span data-l="en">Buying the ticket</span></th><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td><td><i class="x" role="img" aria-label="No / না">✗</i></td></tr>
+  </tbody>
+ </table>
+ <p class="note"><span data-l="bn">টিকিট সবসময় অফিসিয়াল সাইট থেকেই কাটতে হয়।</span><span data-l="en">Tickets are always bought on the official site.</span></p>
 </section>
 
 <section class="sec">
@@ -125,14 +153,14 @@ html[lang=bn] [data-l=en],html[lang=en] [data-l=bn]{display:none!important}
  <div class="shotwrap">
   <button class="arrow l" type="button" id="pv" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
   <div class="shots" id="shots">
-   <figure><div class="phone"><img src="img/s1.jpg" width="540" height="1094" alt="" loading="lazy"></div><figcaption><span data-l="bn">ট্রেন বেছে নিন</span><span data-l="en">Pick your train</span></figcaption></figure>
-   <figure><div class="phone"><img src="img/s2.jpg" width="540" height="1102" alt="" loading="lazy"></div><figcaption><span data-l="bn">সারাংশ এক নজরে</span><span data-l="en">Summary at a glance</span></figcaption></figure>
-   <figure><div class="phone"><img src="img/s3.jpg" width="540" height="1100" alt="" loading="lazy"></div><figcaption><span data-l="bn">সবচেয়ে কম ভাড়া</span><span data-l="en">Lowest fare</span></figcaption></figure>
-   <figure><div class="phone"><img src="img/s4.jpg" width="540" height="1104" alt="" loading="lazy"></div><figcaption><span data-l="bn">স্টেশনের সিট ও ভাড়া</span><span data-l="en">Seats and fares per station</span></figcaption></figure>
+   <figure><div class="phone"><img src="img/s1.jpg?v=2" width="540" height="1102" alt="Search screen" loading="lazy"></div><figcaption><span data-l="bn">স্টেশন ও তারিখ দিন</span><span data-l="en">Enter your trip</span></figcaption></figure>
+   <figure><div class="phone"><img src="img/s2.jpg?v=2" width="540" height="1102" alt="Route summary" loading="lazy"></div><figcaption><span data-l="bn">সারাংশ এক নজরে</span><span data-l="en">Summary at a glance</span></figcaption></figure>
+   <figure><div class="phone"><img src="img/s3.jpg?v=2" width="540" height="1102" alt="Seats and fares" loading="lazy"></div><figcaption><span data-l="bn">স্টেশনের সিট ও ভাড়া</span><span data-l="en">Seats and fares</span></figcaption></figure>
   </div>
   <button class="arrow r" type="button" id="nx" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
  </div>
- <p class="note"><span data-l="bn">ছবিগুলো বাংলা ভাষায়। অ্যাপে ইংরেজিও আছে।</span><span data-l="en">Screenshots are in Bengali. The app is also available in English.</span></p>
+ <div class="dots" id="dots"></div>
+ <p class="note"><span data-l="bn">ছবিতে নমুনা তথ্য দেখানো হয়েছে, আসল নয়।</span><span data-l="en">The screenshots show sample data, not real data.</span></p>
 </section>
 
 <section class="sec">
@@ -158,7 +186,7 @@ html[lang=bn] [data-l=en],html[lang=en] [data-l=bn]{display:none!important}
    <li><span data-l="bn">আগের নামানো ফাইলটা মুছে এই পেজ থেকে আবার ডাউনলোড করুন। সাইজ প্রায় ৪০ MB হওয়া চাই।</span><span data-l="en">Delete the old downloaded file and download it again from this page. It should be about 40 MB.</span></li>
    <li><span data-l="bn">ফোনে অন্তত ২০০ MB জায়গা খালি রাখুন।</span><span data-l="en">Keep at least 200 MB of free space.</span></li>
    <li><span data-l="bn">অজানা উৎস থেকে ইনস্টলের অনুমতি চালু আছে কিনা দেখুন।</span><span data-l="en">Check that installing from unknown sources is allowed.</span></li>
-   <li><span data-l="bn">ফাইলটা অন্য কোনো ফাইল ম্যানেজার বা ব্রাউজার থেকে খুলে দেখুন।</span><span data-l="en">Try opening the file from a different file manager or browser.</span></li>
+   <li><span data-l="bn">ব্রাউজার থেকে না হলে ফাইল ম্যানেজারের Download ফোল্ডার থেকে ফাইলটা খুলুন।</span><span data-l="en">If it fails from the browser, open the file from the Download folder in your file manager.</span></li>
    <li><span data-l="bn">তবু না হলে টেলিগ্রামে বা ইমেইলে ফোনের মডেল ও অ্যান্ড্রয়েড ভার্সন জানান, আর ত্রুটির বার্তার ছবি দিন।</span><span data-l="en">Still failing? Message us on Telegram or e-mail with your phone model, Android version and a screenshot of the error.</span></li>
   </ul></div></details>
 </section>
@@ -175,11 +203,16 @@ html[lang=bn] [data-l=en],html[lang=en] [data-l=bn]{display:none!important}
  </div>
 </section>
 
+<section class="sec fb">
+ <a class="btn2" href="https://t.me/SeatFinderBD"><span data-l="bn">মতামত বা সমস্যা জানান</span><span data-l="en">Send feedback or report a problem</span></a>
+</section>
+
 <footer>
  <div><a href="privacy.html"><span data-l="bn">গোপনীয়তা নীতি</span><span data-l="en">Privacy policy</span></a><span class="sep">·</span><a href="https://t.me/SeatFinderBD">Telegram</a><span class="sep">·</span><a href="mailto:seatfinderbd@gmail.com">Email</a></div>
  <div style="margin-top:6px">© BD Train Seat Finder</div>
 </footer>
 </div>
+<div class="stick" id="stick"><a class="btn" href="https://github.com/SeatFinderBD/BD-Train-Seat-Finder/releases/latest/download/BD-Train-Seat-Finder.apk"><span data-l="bn">ফ্রি ডাউনলোড</span><span data-l="en">Free download</span></a></div>
 <script>
 (function(){
 var h=document.documentElement;
@@ -191,6 +224,16 @@ try{var s=localStorage.getItem('l');if(s==='bn'||s==='en')set(s);else set('bn')}
 var sh=document.getElementById('shots');
 document.getElementById('pv').onclick=function(){sh.scrollBy({left:-220,behavior:'smooth'})};
 document.getElementById('nx').onclick=function(){sh.scrollBy({left:220,behavior:'smooth'})};
+// dots under the screenshots + sticky download bar
+var figs=sh.querySelectorAll('figure'),dw=document.getElementById('dots');
+function cur(){var c=sh.scrollLeft+sh.clientWidth/2,best=0,d=1e9;[].forEach.call(figs,function(f,i){var r=f.getBoundingClientRect(),x=Math.abs(r.left+r.width/2-sh.getBoundingClientRect().left-sh.clientWidth/2);if(x<d){d=x;best=i}});
+ if(sh.scrollLeft<5)best=0;else if(sh.scrollLeft+sh.clientWidth>sh.scrollWidth-5)best=figs.length-1;
+ [].forEach.call(dw.children,function(b,i){b.setAttribute('aria-current',i===best)})}
+[].forEach.call(figs,function(f,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',String(i+1));b.onclick=function(){f.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})};dw.appendChild(b)});
+sh.addEventListener('scroll',cur,{passive:true});cur();
+var st=document.getElementById('stick'),dl=document.getElementById('dl');
+function stk(){st.classList.toggle('on',dl.getBoundingClientRect().bottom<0)}
+addEventListener('scroll',stk,{passive:true});stk();
 // version, size and date from the latest release (falls back silently)
 var bd=function(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})};
 fetch('https://api.github.com/repos/SeatFinderBD/BD-Train-Seat-Finder/releases/latest').then(function(r){return r.json()}).then(function(j){
