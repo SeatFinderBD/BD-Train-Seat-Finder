@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-ap
 svg{display:block}
 /* header + language switch */
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
-.br{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--g);min-width:0}.br img{width:36px;height:36px;border-radius:10px;flex:none}.br span{line-height:1.15;font-size:15px}
+.br{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--g);min-width:0}.br img{width:auto;height:52px;max-width:100%;object-fit:contain}.br span{line-height:1.15;font-size:15px}
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none;background:#fff;border:1.5px solid var(--g);border-radius:99px;padding:3px;box-shadow:0 1px 4px rgba(11,79,54,.12)}
 .seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);background:var(--g);border-radius:99px;transition:transform .25s ease}
 html[lang=en] .seg i{transform:translateX(100%)}
@@ -33,7 +33,6 @@ html[lang=en] .seg i{transform:translateX(100%)}
 html[lang=bn] .seg [data-set=bn],html[lang=en] .seg [data-set=en]{color:#fff}
 .seg button:focus-visible{outline:2px solid var(--g3);outline-offset:2px}
 /* hero */
-.hero{position:relative;border-radius:20px;overflow:hidden;height:min(62vw,330px);min-height:210px;background:#0B4F36 url(img/hero.jpg) 18% 55%/cover no-repeat;box-shadow:0 8px 24px rgba(11,79,54,.2)}
 .only{margin:0 0 10px;text-align:center;font-weight:700;font-size:14.5px;color:var(--g);background:var(--soft);border-radius:99px;padding:8px 14px}
 h1{font-size:clamp(25px,6.8vw,36px);line-height:1.25;margin:22px 0 8px;color:var(--g)}
 .lead{margin:0 0 18px;color:var(--mute);font-size:17px}
@@ -93,26 +92,41 @@ html[lang=bn] [data-l=en],html[lang=en] [data-l=bn]{display:none!important}
 .stick.on{transform:none;visibility:visible}.stick .btn{font-size:17px;padding:12px 20px}footer{padding-bottom:96px}
 @media(min-width:620px){.stick{display:none}.dots{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.trust{margin:0;font-size:13.5px;font-weight:600;color:var(--g);text-align:center}
+.links{display:flex;gap:22px}.links .helplink{padding:6px 0}
+.show{margin:22px auto 0;width:min(74%,270px)}.show .note{margin-top:10px}
+/* motion */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-9px)}}
+@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+header,.only,h1,.lead,.dl,.show{animation:up .6s ease both}
+.only{animation-delay:.08s}h1{animation-delay:.16s}.lead{animation-delay:.24s}.dl{animation-delay:.32s}.show{animation-delay:.42s}
+.show .phone{animation:float 5s ease-in-out 1.2s infinite}
+#dl{position:relative;overflow:hidden}#dl::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:shine 4s ease-in-out infinite;pointer-events:none}
+.rv{opacity:0;transform:translateY(18px)}.rv.in{opacity:1;transform:none;transition:opacity .5s ease,transform .5s ease}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <div class="w">
 <header>
- <div class="br"><img src="icon.png" alt=""><span>BD Train Seat Finder</span></div>
+ <div class="br"><img src="img/logo.webp" width="526" height="150" alt="BD Train Seat Finder"></div>
  <div class="seg" id="seg" role="group" aria-label="Language / ভাষা"><i></i><button type="button" data-set="bn">বাংলা</button><button type="button" data-set="en">EN</button></div>
 </header>
 
 <p class="only"><span data-l="bn">শুধু সিট খোঁজা ও ভাড়া দেখার অ্যাপ</span><span data-l="en">Only for finding seats and checking fares</span></p>
-<div class="hero" role="img" aria-label="Train"></div>
-
-<h1><span data-l="bn">ট্রেনের সিট খুঁজুন আরও সহজে</span><span data-l="en">Find train seats, the easy way</span></h1>
+<h1><span data-l="bn">সিট শেষ? অন্য স্টেশনের টিকিট খুঁজে দেখুন</span><span data-l="en">Sold out? Check tickets from other stations</span></h1>
 <p class="lead"><span data-l="bn">প্রতিটি স্টেশনের সিট ও ভাড়া এক জায়গায় দেখুন। আগের স্টেশন থেকে উঠলে কোথায় টিকিট মিলছে, তাও জানুন।</span><span data-l="en">See seats and fares for every station in one place, including earlier boarding stations where tickets may be available.</span></p>
 
 <div class="dl">
  <a class="btn" id="dl" href="https://github.com/SeatFinderBD/BD-Train-Seat-Finder/releases/latest/download/BD-Train-Seat-Finder.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span data-l="bn">ফ্রি ডাউনলোড (Android)</span><span data-l="en">Free download (Android)</span></a>
  <div class="meta" id="meta"><span><span data-l="bn">অ্যান্ড্রয়েড ৮.০ বা তার ওপরে</span><span data-l="en">Android 8.0 or newer</span></span></div>
- <a class="helplink" href="#faq-install"><span data-l="bn">ইনস্টল হচ্ছে না? এখানে দেখুন</span><span data-l="en">Can't install? Look here</span></a>
+ <p class="trust"><span data-l="bn">ফ্রি · টিকিট বিক্রি হয় না · পাসওয়ার্ড আমাদের কাছে আসে না</span><span data-l="en">Free · No ticket sales · Your password never reaches us</span></p>
+ <div class="links"><a class="helplink" href="#how"><span data-l="bn">কীভাবে কাজ করে</span><span data-l="en">How it works</span></a><a class="helplink" href="#faq-install"><span data-l="bn">ইনস্টল হচ্ছে না?</span><span data-l="en">Can't install?</span></a></div>
 </div>
+
+<div class="show"><div class="phone"><img src="img/s2.jpg?v=2" width="540" height="1102" alt="App result screen (sample data)"></div>
+ <p class="note"><span data-l="bn">অ্যাপের আসল পর্দা, নমুনা তথ্য সহ</span><span data-l="en">The real app screen, with sample data</span></p></div>
 
 <section class="sec">
  <h2><span data-l="bn">যা যা পাবেন</span><span data-l="en">What you get</span></h2>
@@ -124,7 +138,7 @@ html[lang=bn] [data-l=en],html[lang=en] [data-l=bn]{display:none!important}
  </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="how">
  <h2><span data-l="bn">৩ ধাপে কীভাবে কাজ করে</span><span data-l="en">How it works in 3 steps</span></h2>
  <ol class="steps">
   <li><span class="n"><span data-l="bn">১</span><span data-l="en">1</span></span><div><b><span data-l="bn">লগইন করুন</span><span data-l="en">Log in</span></b><span class="d"><span data-l="bn">রেলওয়ের অ্যাকাউন্টে।</span><span data-l="en">With your railway account.</span></span></div></li>
@@ -234,6 +248,9 @@ sh.addEventListener('scroll',cur,{passive:true});cur();
 var st=document.getElementById('stick'),dl=document.getElementById('dl');
 function stk(){st.classList.toggle('on',dl.getBoundingClientRect().bottom<0)}
 addEventListener('scroll',stk,{passive:true});stk();
+// cards and sections appear while scrolling
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -30px'});
+ [].forEach.call(document.querySelectorAll('.sec>h2,.fc,.sec .steps li,.cmp,.shotwrap,.faq details,.know'),function(el){el.classList.add('rv');io.observe(el)})}
 // version, size and date from the latest release (falls back silently)
 var bd=function(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})};
 fetch('https://api.github.com/repos/SeatFinderBD/BD-Train-Seat-Finder/releases/latest').then(function(r){return r.json()}).then(function(j){
