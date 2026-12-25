@@ -136,6 +136,9 @@ a{color:var(--g2)}
 <div class="row"><div class="tx"><b>রক্ষণাবেক্ষণ চালু</b><span>সাবধান: সবাই আটকে যাবে</span></div><label class="sw warn"><input type="checkbox" id="m_on"><i></i></label></div>
 <div class="two"><div><label class="f">বাংলা লেখা</label><textarea id="m_bn" placeholder="খালি রাখলে: কিছুক্ষণ পর আবার চেষ্টা করুন।"></textarea></div><div><label class="f">English text</label><textarea id="m_en"></textarea></div></div></div>
 
+<div class="card"><h3>টিকিট কত দিন আগে</h3><p class="hint">অ্যাপের ক্যালেন্ডারে আজ থেকে কত দিন পর পর্যন্ত তারিখ চাপা যাবে। শূন্য মানে নিজে থেকে (৩১ ডিসেম্বর পর্যন্ত ১০, ১ জানুয়ারি ২০২৭ থেকে ৭)। ভার্সন v2.47+ এ কাজ করে।</p>
+<label class="f">দিন</label><input type="number" id="bkd" min="0" max="30" step="1" inputmode="numeric"></div>
+
 <div class="card"><h3>জোর করে আপডেট</h3><p class="hint">এই ভার্সনকোডের চেয়ে পুরনো অ্যাপে "আপডেট প্রয়োজন" পর্দা আসবে। শূন্য মানে বন্ধ। কখনো সর্বশেষ প্রকাশিত ভার্সনকোডের বেশি দেবেন না, নইলে সবাই আটকে যাবে।</p>
 <label class="f">ন্যূনতম ভার্সনকোড</label><input type="number" id="minv" min="0" step="1" inputmode="numeric"><div class="sub" id="minvHint" style="margin-top:6px"></div></div>
 
@@ -213,10 +216,10 @@ const FLAGS=[
   {k:'saveLogin',t:'"লগইন তথ্য সেভ রাখুন" ঘর',d:'বন্ধ করলে ঘরটা সরে যায় এবং সবার ফোনে সেভ করা মোবাইল নম্বর ও পাসওয়ার্ড মুছে যায়। নিরাপত্তা সমস্যায় কাজে লাগে।',warn:true}]}
 ];
 const FKEYS=FLAGS.flatMap(g=>g.items.map(i=>i.k)); const FNAME={}; FLAGS.forEach(g=>g.items.forEach(i=>FNAME[i.k]=i.t));
-const DEF=()=>({flags:Object.fromEntries(FKEYS.map(k=>[k,true])),notice:{on:false,level:'info',bn:'',en:''},maintenance:{on:false,bn:'',en:''},minVersion:0,blockedMsg:{bn:'',en:''},trial:{on:false,days:7,hours:0},trialMsg:{bn:'',en:''}});
+const DEF=()=>({flags:Object.fromEntries(FKEYS.map(k=>[k,true])),notice:{on:false,level:'info',bn:'',en:''},maintenance:{on:false,bn:'',en:''},minVersion:0,bookingDays:0,blockedMsg:{bn:'',en:''},trial:{on:false,days:7,hours:0},trialMsg:{bn:'',en:''}});
 function norm(c){ const d=DEF(); c=c||{}; FKEYS.forEach(k=>{ d.flags[k]=!(c.flags&&c.flags[k]===false); });
   Object.assign(d.notice,c.notice||{}); Object.assign(d.maintenance,c.maintenance||{}); Object.assign(d.blockedMsg,c.blockedMsg||{}); Object.assign(d.trial,c.trial||{}); Object.assign(d.trialMsg,c.trialMsg||{}); d.trial.on=d.trial.on===true; d.trial.days=Math.max(0,parseInt(d.trial.days)||0); d.trial.hours=Math.max(0,Math.min(23,parseInt(d.trial.hours)||0));
-  d.minVersion=parseInt(c.minVersion)||0; d.notice.on=d.notice.on===true; d.maintenance.on=d.maintenance.on===true;
+  d.minVersion=parseInt(c.minVersion)||0; d.bookingDays=Math.max(0,Math.min(30,parseInt(c.bookingDays)||0)); d.notice.on=d.notice.on===true; d.maintenance.on=d.maintenance.on===true;
   ['bn','en'].forEach(l=>{ d.notice[l]=d.notice[l]||''; d.maintenance[l]=d.maintenance[l]||''; d.blockedMsg[l]=d.blockedMsg[l]||''; d.trialMsg[l]=d.trialMsg[l]||''; }); return d; }
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -266,13 +269,13 @@ function renderFlags(){
 function renderMsg(){
   $('n_on').checked=state.notice.on; $('n_level').value=state.notice.level||'info'; $('n_bn').value=state.notice.bn; $('n_en').value=state.notice.en;
   $('m_on').checked=state.maintenance.on; $('m_bn').value=state.maintenance.bn; $('m_en').value=state.maintenance.en;
-  $('minv').value=state.minVersion; $('b_bn').value=state.blockedMsg.bn; $('b_en').value=state.blockedMsg.en; $('t_on').checked=state.trial.on; $('t_d').value=state.trial.days; $('t_h').value=state.trial.hours; $('t_bn').value=state.trialMsg.bn; $('t_en').value=state.trialMsg.en; prevNote(); minHint();
+  $('minv').value=state.minVersion; $('bkd').value=state.bookingDays; $('b_bn').value=state.blockedMsg.bn; $('b_en').value=state.blockedMsg.en; $('t_on').checked=state.trial.on; $('t_d').value=state.trial.days; $('t_h').value=state.trial.hours; $('t_bn').value=state.trialMsg.bn; $('t_en').value=state.trialMsg.en; prevNote(); minHint();
 }
 function bindMsg(){
   const m=(id,fn)=>$(id).addEventListener('input',()=>{ fn(); prevNote(); minHint(); renderBar(); }); const c=(id,fn)=>$(id).addEventListener('change',()=>{ fn(); prevNote(); renderBar(); });
   c('n_on',()=>state.notice.on=$('n_on').checked); c('n_level',()=>state.notice.level=$('n_level').value); m('n_bn',()=>state.notice.bn=$('n_bn').value); m('n_en',()=>state.notice.en=$('n_en').value);
   c('m_on',()=>state.maintenance.on=$('m_on').checked); m('m_bn',()=>state.maintenance.bn=$('m_bn').value); m('m_en',()=>state.maintenance.en=$('m_en').value);
-  m('minv',()=>state.minVersion=Math.max(0,parseInt($('minv').value)||0)); c('t_on',()=>state.trial.on=$('t_on').checked); m('t_d',()=>state.trial.days=Math.max(0,parseInt($('t_d').value)||0)); m('t_h',()=>state.trial.hours=Math.max(0,Math.min(23,parseInt($('t_h').value)||0))); m('t_bn',()=>state.trialMsg.bn=$('t_bn').value); m('t_en',()=>state.trialMsg.en=$('t_en').value); m('b_bn',()=>state.blockedMsg.bn=$('b_bn').value); m('b_en',()=>state.blockedMsg.en=$('b_en').value);
+  m('bkd',()=>state.bookingDays=Math.max(0,Math.min(30,parseInt($('bkd').value)||0))); m('minv',()=>state.minVersion=Math.max(0,parseInt($('minv').value)||0)); c('t_on',()=>state.trial.on=$('t_on').checked); m('t_d',()=>state.trial.days=Math.max(0,parseInt($('t_d').value)||0)); m('t_h',()=>state.trial.hours=Math.max(0,Math.min(23,parseInt($('t_h').value)||0))); m('t_bn',()=>state.trialMsg.bn=$('t_bn').value); m('t_en',()=>state.trialMsg.en=$('t_en').value); m('b_bn',()=>state.blockedMsg.bn=$('b_bn').value); m('b_en',()=>state.blockedMsg.en=$('b_en').value);
 }
 bindMsg();
 function prevNote(){ const n=state.notice; const t=n.bn||n.en; $('n_prev').innerHTML=t?`<div class="preview ${n.level==='warn'?'warn':n.level==='ok'?'ok':''}"><b>প্রিভিউ${n.on?'':' (বন্ধ আছে)'}:</b> ${esc(t)}</div>`:''; }
@@ -286,6 +289,7 @@ function diff(a,b){ const o=[]; FKEYS.forEach(k=>{ if(a.flags[k]!==b.flags[k]) o
   if(a.notice.bn!==b.notice.bn||a.notice.en!==b.notice.en||a.notice.level!==b.notice.level) o.push({t:'নোটিসের লেখা/ধরন বদলেছে'});
   ch(`রক্ষণাবেক্ষণ: ${a.maintenance.on?'চালু':'বন্ধ'} → ${b.maintenance.on?'চালু':'বন্ধ'}`,a.maintenance.on,b.maintenance.on,b.maintenance.on);
   if(a.maintenance.bn!==b.maintenance.bn||a.maintenance.en!==b.maintenance.en) o.push({t:'রক্ষণাবেক্ষণের লেখা বদলেছে'});
+  ch(`টিকিট কত দিন আগে: ${a.bookingDays?bn(a.bookingDays):'নিজে থেকে'} → ${b.bookingDays?bn(b.bookingDays):'নিজে থেকে'}`,a.bookingDays,b.bookingDays);
   ch(`ন্যূনতম ভার্সনকোড: ${bn(a.minVersion)} → ${bn(b.minVersion)}`,a.minVersion,b.minVersion,b.minVersion>a.minVersion);
   ch(`ফ্রি মেয়াদ: ${a.trial.on?'চালু':'বন্ধ'} → ${b.trial.on?'চালু':'বন্ধ'}`,a.trial.on,b.trial.on,b.trial.on);
   if(a.trial.days!==b.trial.days||a.trial.hours!==b.trial.hours) o.push({t:`ফ্রি মেয়াদ: ${bn(b.trial.days)} দিন ${bn(b.trial.hours)} ঘণ্টা`,danger:b.trial.on});
