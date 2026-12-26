@@ -131,6 +131,7 @@ header{padding:8px 0}.br img{height:44px}
 .hero .meta{font-size:12.5px}.hero .trust{font-size:12.5px}.hero .links .helplink{padding:0}.hero .show{margin-top:14px}
 .bc .em{width:42px;height:42px;border-radius:14px;background:#fff;color:#0f6b4b;display:flex;align-items:center;justify-content:center;font-size:0}
 .bc .em svg{width:23px;height:23px}.bc:not(.mint):not(.sand):not(.sky):not(.rose) .em{background:#E3EFE8}.bc>span.em{margin:0 0 10px}
+.notrack [data-track]{display:none!important}.notrack .bc.rose{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -162,7 +163,7 @@ header{padding:8px 0}.br img{height:44px}
  <div class="bento">
   <div class="bc wide mint"><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><b><span data-l="bn">স্টেশন ধরে সিট ও ভাড়া</span><span data-l="en">Seats and fares by station</span></b><span><span data-l="bn">সিট না পেলে অন্য স্টেশন থেকে খুঁজে দেখুন।</span><span data-l="en">No seat? Look from other stations.</span></span><div class="pills"><i><span data-l="bn">আগের স্টেশন</span><span data-l="en">Earlier stations</span></i><i><span data-l="bn">মাঝের স্টেশন</span><span data-l="en">In-between</span></i><i><span data-l="bn">কম ভাড়ায় ★</span><span data-l="en">Lowest fare ★</span></i></div></div>
   <div class="bc wide sand"><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><b><span data-l="bn">ট্রিপের খরচ হিসাব</span><span data-l="en">Trip cost calculator</span></b><span><span data-l="bn">প্রাপ্তবয়স্ক, শিশু ও ৬৫+ যাত্রীর আনুমানিক ভাড়া, ছাড়া ও পৌঁছানোর সময়সহ। হিসাবটা শেয়ারও করা যায়।</span><span data-l="en">Estimated fares for adults, children and 65+, with departure and arrival times. You can share it.</span></span><div class="sum"><p><span data-l="bn">প্রাপ্তবয়স্ক ২ × ৳১৭০</span><span data-l="en">Adult 2 × ৳170</span><span><span data-l="bn">৳৩৪০</span><span data-l="en">৳340</span></span></p><p><span data-l="bn">অনলাইন চার্জ</span><span data-l="en">Online charge</span><span><span data-l="bn">৳৪০</span><span data-l="en">৳40</span></span></p><p><span data-l="bn">আনুমানিক মোট (নমুনা)</span><span data-l="en">Estimated total (sample)</span><span><span data-l="bn">৳৩৮০</span><span data-l="en">৳380</span></span></p></div></div>
-  <div class="bc sky"><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11.5a7 7 0 0114 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b><span data-l="bn">ট্রেন কোথায়</span><span data-l="en">Where is my train</span></b><span><span data-l="bn">অ্যাপের ভেতরেই TrainKothay সাইট (তৃতীয় পক্ষ)।</span><span data-l="en">The third-party TrainKothay site, inside the app.</span></span></div>
+  <div class="bc sky" data-track><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11.5a7 7 0 0114 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b><span data-l="bn">ট্রেন কোথায়</span><span data-l="en">Where is my train</span></b><span><span data-l="bn">অ্যাপের ভেতরেই TrainKothay সাইট (তৃতীয় পক্ষ)।</span><span data-l="en">The third-party TrainKothay site, inside the app.</span></span></div>
   <div class="bc rose"><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0112 0v6l2 1H4zM10 21h4"/></svg></span><b><span data-l="bn">টিকিট ছাড়ার রিমাইন্ডার</span><span data-l="en">Sale reminder</span></b><span><span data-l="bn">ক্যালেন্ডারে মনে করিয়ে দেওয়ার ব্যবস্থা।</span><span data-l="en">Set a reminder in your calendar.</span></span></div>
   <div class="bc "><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/></svg></span><b><span data-l="bn">পছন্দের রুট</span><span data-l="en">Favourite routes</span></b><span><span data-l="bn">এক চাপে আবার খুঁজুন।</span><span data-l="en">Search again in one tap.</span></span></div>
   <div class="bc "><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4zM14 7v10"/></svg></span><b><span data-l="bn">টিকিট সাহায্য</span><span data-l="en">Ticket help</span></b><span><span data-l="bn">টাকা ফেরত ও মালামালের নিয়ম।</span><span data-l="en">Refund and luggage rules.</span></span></div>
@@ -200,7 +201,7 @@ header{padding:8px 0}.br img{height:44px}
    <tr><th scope="row"><span data-l="bn">খরচের হিসাব শেয়ার</span><span data-l="en">Share the cost</span></th><td><i class="x" role="img" aria-label="No / না">✗</i></td><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td></tr>
    <tr><th scope="row"><span data-l="bn">পছন্দের রুট সেভ</span><span data-l="en">Save favourite routes</span></th><td><i class="x" role="img" aria-label="No / না">✗</i></td><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td></tr>
    <tr><th scope="row"><span data-l="bn">টিকিট ছাড়ার রিমাইন্ডার</span><span data-l="en">Sale reminder</span></th><td><i class="x" role="img" aria-label="No / না">✗</i></td><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td></tr>
-   <tr><th scope="row"><span data-l="bn">একই জায়গায় ট্রেন কোথায় (তৃতীয় পক্ষের সাইট)</span><span data-l="en">Train location in the same place (third-party site)</span></th><td><i class="x" role="img" aria-label="No / না">✗</i></td><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td></tr>
+   <tr data-track><th scope="row"><span data-l="bn">একই জায়গায় ট্রেন কোথায় (তৃতীয় পক্ষের সাইট)</span><span data-l="en">Train location in the same place (third-party site)</span></th><td><i class="x" role="img" aria-label="No / না">✗</i></td><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td></tr>
    <tr><th scope="row"><span data-l="bn">টিকিট কেনা</span><span data-l="en">Buying the ticket</span></th><td><i class="y" role="img" aria-label="Yes / হ্যাঁ">✓</i></td><td><i class="x" role="img" aria-label="No / না">✗</i></td></tr>
   </tbody>
  </table>
@@ -241,7 +242,7 @@ header{padding:8px 0}.br img{height:44px}
  <details><summary><span data-l="bn">অ্যাপ ব্যবহারে কি টাকা লাগে?</span><span data-l="en">Does it cost anything?</span></summary><div class="a"><p><span data-l="bn">না, ডাউনলোড ও ব্যবহার বিনামূল্যে।</span><span data-l="en">No. Downloading and using the app is free.</span></p></div></details>
  <details><summary><span data-l="bn">নতুন ভার্সন এলে কীভাবে আপডেট করব?</span><span data-l="en">How do I update?</span></summary><div class="a"><p><span data-l="bn">অ্যাপ খুললে আপডেটের জানালা আসবে, সেখানে "আপডেট" চাপুন।</span><span data-l="en">An update window appears when you open the app. Tap update there.</span></p></div></details>
  <details><summary><span data-l="bn">খরচের হিসাব কি একদম সঠিক?</span><span data-l="en">Is the cost estimate exact?</span></summary><div class="a"><p><span data-l="bn">না, এটা আনুমানিক। বিশেষ করে শিশু ও ৬৫+ ভাড়া। টাকা দেওয়ার আগে অফিসিয়াল সাইটের মোট অঙ্ক মিলিয়ে নিন।</span><span data-l="en">No, it is an estimate, especially child and 65+ fares. Check the total on the official site before paying.</span></p></div></details>
- <details><summary><span data-l="bn">"ট্রেন কোথায়" তথ্য কোথা থেকে আসে?</span><span data-l="en">Where does train location come from?</span></summary><div class="a"><p><span data-l="bn">তৃতীয় পক্ষের TrainKothay সাইট থেকে। ওই তথ্য আমাদের নয়।</span><span data-l="en">From the third-party TrainKothay site. That data is not ours.</span></p></div></details>
+ <details data-track><summary><span data-l="bn">"ট্রেন কোথায়" তথ্য কোথা থেকে আসে?</span><span data-l="en">Where does train location come from?</span></summary><div class="a"><p><span data-l="bn">তৃতীয় পক্ষের TrainKothay সাইট থেকে। ওই তথ্য আমাদের নয়।</span><span data-l="en">From the third-party TrainKothay site. That data is not ours.</span></p></div></details>
  <details><summary><span data-l="bn">কোন অ্যান্ড্রয়েডে চলে?</span><span data-l="en">Which Android versions work?</span></summary><div class="a"><p><span data-l="bn">অ্যান্ড্রয়েড ৮.০ বা তার ওপরের ফোনে। আইফোনে চলে না।</span><span data-l="en">Android 8.0 or newer. It does not run on iPhone.</span></p></div></details>
  <details id="faq-install"><summary><span data-l="bn">ইনস্টল হচ্ছে না, কী করব?</span><span data-l="en">It won't install. What now?</span></summary><div class="a">
   <p><span data-l="bn">নিচের কাজগুলো একে একে দেখুন:</span><span data-l="en">Please try these one by one:</span></p>
@@ -314,6 +315,17 @@ fetch('https://api.github.com/repos/SeatFinderBD/BD-Train-Seat-Finder/releases/l
   '<span data-l="bn">আপডেট: '+db+'</span><span data-l="en">Updated '+de+'</span>':'')+dot+
   '<span data-l="bn">অ্যান্ড্রয়েড ৮.০+</span><span data-l="en">Android 8.0+</span>';
 }).catch(function(){});
+})();
+</script>
+<script>
+/* the admin switch "train location": when it is off, this page does not mention it */
+(function(){
+  var set=function(off){document.documentElement.classList.toggle('notrack',off)};
+  try{set(localStorage.getItem('notrack')==='1')}catch(e){}
+  fetch('https://firestore.googleapis.com/v1/projects/bd-train-seat-finder/databases/(default)/documents/app/config').then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j)return; var f=((j.fields||{}).flags||{}).mapValue; var off=!!(f&&f.fields&&f.fields.track&&f.fields.track.booleanValue===false);
+    set(off); try{localStorage.setItem('notrack',off?'1':'0')}catch(e){}
+  }).catch(function(){});
 })();
 </script>
 </body>
