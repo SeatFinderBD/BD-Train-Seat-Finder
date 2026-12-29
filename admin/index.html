@@ -165,9 +165,10 @@ a{color:var(--g2)}
 <div class="card"><h3>আইডি দিয়ে ব্লক</h3><p class="hint">সাপোর্ট বার্তার ৮ অক্ষরের "সাপোর্ট আইডি" বা পুরো আইডি বসান।</p>
 <div style="display:flex;gap:8px"><input type="text" id="blkId" placeholder="সাপোর্ট আইডি" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn r" id="blkGo" type="button">ব্লক</button></div></div>
 <input type="search" id="usrQ" placeholder="নাম, ফোনের মডেল বা আইডি খুঁজুন" style="margin:6px 0">
-<div class="sel"><select id="usrF"><option value="all">সব</option><option value="blk">শুধু ব্লক</option><option value="act">আজ সক্রিয়</option><option value="tg">টেলিগ্রাম/ইমেইল চেপেছে</option><option value="tr">ফ্রি মেয়াদ দেওয়া</option><option value="nm">নাম দেওয়া</option><option value="err">এরর/ক্র্যাশ আছে</option></select>
+<div class="sel"><select id="usrF"><option value="all">সব</option><option value="blk">শুধু ব্লক</option><option value="act">আজ সক্রিয়</option><option value="tg">টেলিগ্রাম/ইমেইল চেপেছে</option><option value="tr">ফ্রি মেয়াদ দেওয়া</option><option value="ex">শুধু মেয়াদ শেষ</option><option value="nm">নাম দেওয়া</option><option value="err">এরর/ক্র্যাশ আছে</option></select>
 <select id="usrS"><option value="last">সর্বশেষ সক্রিয়</option><option value="shStn">স্টেশন শেয়ার: বেশি</option><option value="shStnA">স্টেশন শেয়ার: কম</option><option value="shApp">অ্যাপ শেয়ার: বেশি</option><option value="shAppA">অ্যাপ শেয়ার: কম</option><option value="secs">সময়: বেশি</option><option value="secsA">সময়: কম</option><option value="opens">খোলা: বেশি</option><option value="srch">সার্চ: বেশি</option><option value="buy">টিকিট বাটন: বেশি</option><option value="tg">টেলিগ্রাম: বেশি</option><option value="errs">এরর: বেশি</option></select>
 <button class="btn o s" id="usrReload" type="button">রিফ্রেশ</button></div>
+<p style="margin:6px 0"><button type="button" class="chip r hide" id="usrExp" style="border:0;font-family:inherit;font-size:13px;cursor:pointer"></button></p>
 <div class="card" id="usrList">লোড হচ্ছে…</div>
 <p class="sub" id="usrNote"></p>
 </section>
@@ -378,19 +379,21 @@ async function loadUsers(){
     window.__blk=blocked.size; loadedAt=Date.now(); buildGroups(); loadedUsers=true; renderUsers(); renderKpis(); }
   catch(e){ $('usrList').textContent='পড়া যায়নি: '+(e.code||e.message); } }
 const lastMs=g=>{ try{ return g.last.toMillis(); }catch(e){ return 0; } };
+const isOver=g=>g.until>0&&g.until<=srvNow();   // a period given to this user has run out
 const isAct=u=>{ try{ return Date.now()-u.last.toDate()<86400000; }catch(e){ return false; } };
 function renderUsers(){
   const q=($('usrQ').value||'').trim().toLowerCase(), f=$('usrF').value, so=$('usrS').value; let l=groups.slice();
-  if(f==='blk') l=l.filter(g=>g.blocked); if(f==='act') l=l.filter(g=>g.items.some(isAct)); if(f==='tg') l=l.filter(g=>g.tgNew>0); if(f==='tr') l=l.filter(g=>g.until>0); if(f==='nm') l=l.filter(g=>g.name); if(f==='err') l=l.filter(g=>g.errs>0||g.crash>0);
+  if(f==='blk') l=l.filter(g=>g.blocked); if(f==='act') l=l.filter(g=>g.items.some(isAct)); if(f==='tg') l=l.filter(g=>g.tgNew>0); if(f==='tr') l=l.filter(g=>g.until>0); if(f==='ex') l=l.filter(isOver); if(f==='nm') l=l.filter(g=>g.name); if(f==='err') l=l.filter(g=>g.errs>0||g.crash>0);
   if(q) l=l.filter(g=>(g.name+' '+g.items.map(u=>(u.model||'')+' '+u.id).join(' ')).toLowerCase().includes(q));
   const asc=so.endsWith('A'), key=so.replace(/A$/,''); l.sort((a,b)=>{ const x=key==='last'?lastMs(a):a[key], y=key==='last'?lastMs(b):b[key]; return asc?x-y:y-x; });
   window.__shown=l;
   $('usrList').innerHTML=l.length?l.slice(0,150).map(g=>{ const u=g.top, until=g.until>srvNow();
-    return `<div class="urow" data-k="${esc(g.key)}"><span class="dot ${g.items.some(isAct)?'on':''}"></span><div class="tx"><b>${esc(g.name||u.model||'অজানা ফোন')} ${g.blocked?'<span class="chip r">ব্লক</span>':''}${g.items.length>1?`<span class="chip a">${bn(g.items.length)} ইনস্টল</span> `:''}${g.tgNew>0?`<span class="chip a">নতুন টেলিগ্রাম/ইমেইল ${bn(g.tgNew)}</span> <button class="btn o s seen" data-k="${esc(g.key)}" type="button" style="padding:2px 10px;font-size:12px">দেখেছি</button> `:''}${until?'<span class="chip m">ফ্রি মেয়াদ</span>':''}</b>
+    return `<div class="urow" data-k="${esc(g.key)}"><span class="dot ${g.items.some(isAct)?'on':''}"></span><div class="tx"><b>${esc(g.name||u.model||'অজানা ফোন')} ${g.blocked?'<span class="chip r">ব্লক</span>':''}${isOver(g)?'<span class="chip r">মেয়াদ শেষ</span> ':''}${g.items.length>1?`<span class="chip a">${bn(g.items.length)} ইনস্টল</span> `:''}${g.tgNew>0?`<span class="chip a">নতুন টেলিগ্রাম/ইমেইল ${bn(g.tgNew)}</span> <button class="btn o s seen" data-k="${esc(g.key)}" type="button" style="padding:2px 10px;font-size:12px">দেখেছি</button> `:''}${until?'<span class="chip m">ফ্রি মেয়াদ</span>':''}</b>
     <span>${g.name?esc(u.model||'')+' · ':''}${u.v?'v'+esc(u.v)+' · ':''}শেষ তথ্য ${esc(ago(g.last))} · ID ${esc(u.id.slice(0,8))}</span>
     <div class="mini"><span>খোলা ${bn(g.opens)}</span><span>সময় ${dur(g.secs)}</span><span>সার্চ ${bn(g.srch)}</span><span>স্টেশন শেয়ার ${bn(g.shStn)}</span><span>অ্যাপ শেয়ার ${bn(g.shApp)}</span><span>টিকিট বাটন ${bn(g.buy)}</span>${g.errs||g.crash?`<span style="color:var(--red)">এরর ${bn(g.errs)} · ক্র্যাশ ${bn(g.crash)}</span>`:''}</div></div></div>`; }).join(''):'<p class="sub" style="margin:0">কেউ নেই।</p>';
   $('usrList').querySelectorAll('.urow').forEach(r=>r.onclick=()=>userSheet(r.dataset.k));
   $('usrList').querySelectorAll('.seen').forEach(b=>b.onclick=e=>{ e.stopPropagation(); markSeen(b.dataset.k); });
+  { const n=groups.filter(isOver).length, e=$('usrExp'); e.classList.toggle('hide',!n); e.textContent=`⛔ ${bn(n)} জন মেয়াদ শেষে আটকা`; e.onclick=()=>{ $('usrF').value='ex'; renderUsers(); }; }
   $('usrNote').textContent=`দেখানো হচ্ছে ${bn(Math.min(l.length,150))}টি ডিভাইস (মোট ${bn(groups.length)})। গণনা শুধু v2.40+ অ্যাপ থেকে আসে। লোড হয়েছে ${clock(loadedAt)}। অ্যাপ সর্বোচ্চ প্রতি ২০ মিনিটে তথ্য পাঠায়, তাই কিছুটা পিছিয়ে থাকতে পারে।`; }
 $('usrQ').oninput=renderUsers; $('usrF').onchange=renderUsers; $('usrS').onchange=renderUsers; $('usrReload').onclick=loadUsers;
 function userSheet(key){ const g=groups.find(x=>x.key===key); if(!g) return; const u=g.top; const now=srvNow(), rem=g.until>now?g.until-now:0, mins=Math.ceil(rem/60000);
