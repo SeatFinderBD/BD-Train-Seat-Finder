@@ -197,6 +197,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const fmt=t=>{ try{ const d=t&&t.toDate?t.toDate():new Date(t); return d.toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); }catch(e){ return '–'; } };
+let TOFF=0; const srvNow=()=>Date.now()+TOFF;   // internet time, so the admin's own clock does not matter
+async function syncTime(){ try{ const t0=Date.now(); const r=await fetch(location.pathname+'?t='+t0,{method:'HEAD',cache:'no-store'}); const d=Date.parse(r.headers.get('Date')||''); if(d) TOFF=d-(t0+Date.now())/2; }catch(e){} }
+syncTime();
 const ago=t=>{ try{ const d=t&&t.toDate?t.toDate():new Date(t); const m=Math.round((Date.now()-d)/60000); if(m<2) return 'এইমাত্র'; if(m<60) return bn(m)+' মিনিট আগে'; const h=Math.round(m/60); if(h<48) return bn(h)+' ঘণ্টা আগে'; return bn(Math.round(h/24))+' দিন আগে'; }catch(e){ return '–'; } };
 let toastT; const toast=m=>{ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2800); };
 
@@ -225,7 +228,9 @@ const FLAGS=[
  {g:'অন্যান্য',items:[
   {k:'saveLogin',t:'"লগইন তথ্য সেভ রাখুন" ঘর',d:'বন্ধ করলে ঘরটা সরে যায় এবং সবার ফোনে সেভ করা মোবাইল নম্বর ও পাসওয়ার্ড মুছে যায়। নিরাপত্তা সমস্যায় কাজে লাগে।',warn:true},
   {k:'blockTg',t:'ব্লক পর্দায় টেলিগ্রাম বাটন',d:'ব্লক হওয়া ব্যবহারকারী এখান থেকে আপনাকে টেলিগ্রামে বার্তা পাঠাতে পারে। বার্তায় তার ছোট আইডি থাকে।'},
-  {k:'blockEmail',t:'ব্লক পর্দায় ইমেইল বাটন',d:'ব্লক হওয়া ব্যবহারকারী এখান থেকে ইমেইল পাঠাতে পারে।'}]}
+  {k:'blockEmail',t:'ব্লক পর্দায় ইমেইল বাটন',d:'ব্লক হওয়া ব্যবহারকারী এখান থেকে ইমেইল পাঠাতে পারে।'},
+  {k:'trTg',t:'মেয়াদ শেষ পর্দায় টেলিগ্রাম বাটন',d:'ফ্রি মেয়াদ শেষ হওয়া ব্যবহারকারী এখান থেকে আপনাকে টেলিগ্রামে লিখতে পারে। অ্যাপ v2.64 থেকে।'},
+  {k:'trEmail',t:'মেয়াদ শেষ পর্দায় ইমেইল বাটন',d:'ফ্রি মেয়াদ শেষ হওয়া ব্যবহারকারী এখান থেকে ইমেইল পাঠাতে পারে। অ্যাপ v2.64 থেকে।'}]}
 ];
 const FKEYS=FLAGS.flatMap(g=>g.items.map(i=>i.k)); const FNAME={}; FLAGS.forEach(g=>g.items.forEach(i=>FNAME[i.k]=i.t));
 const DEF=()=>({flags:Object.fromEntries(FKEYS.map(k=>[k,true])),notice:{on:false,level:'info',bn:'',en:''},maintenance:{on:false,bn:'',en:''},minVersion:0,bookingDays:0,maxFavs:2,onlineFee:20,blockedMsg:{bn:'',en:''},trial:{on:false,days:7,hours:0},trialMsg:{bn:'',en:''}});
@@ -380,7 +385,7 @@ function renderUsers(){
   if(q) l=l.filter(g=>(g.name+' '+g.items.map(u=>(u.model||'')+' '+u.id).join(' ')).toLowerCase().includes(q));
   const asc=so.endsWith('A'), key=so.replace(/A$/,''); l.sort((a,b)=>{ const x=key==='last'?lastMs(a):a[key], y=key==='last'?lastMs(b):b[key]; return asc?x-y:y-x; });
   window.__shown=l;
-  $('usrList').innerHTML=l.length?l.slice(0,150).map(g=>{ const u=g.top, until=g.until>Date.now();
+  $('usrList').innerHTML=l.length?l.slice(0,150).map(g=>{ const u=g.top, until=g.until>srvNow();
     return `<div class="urow" data-k="${esc(g.key)}"><span class="dot ${g.items.some(isAct)?'on':''}"></span><div class="tx"><b>${esc(g.name||u.model||'অজানা ফোন')} ${g.blocked?'<span class="chip r">ব্লক</span>':''}${g.items.length>1?`<span class="chip a">${bn(g.items.length)} ইনস্টল</span> `:''}${g.tgNew>0?`<span class="chip a">নতুন টেলিগ্রাম/ইমেইল ${bn(g.tgNew)}</span> <button class="btn o s seen" data-k="${esc(g.key)}" type="button" style="padding:2px 10px;font-size:12px">দেখেছি</button> `:''}${until?'<span class="chip m">ফ্রি মেয়াদ</span>':''}</b>
     <span>${g.name?esc(u.model||'')+' · ':''}${u.v?'v'+esc(u.v)+' · ':''}শেষ তথ্য ${esc(ago(g.last))} · ID ${esc(u.id.slice(0,8))}</span>
     <div class="mini"><span>খোলা ${bn(g.opens)}</span><span>সময় ${dur(g.secs)}</span><span>সার্চ ${bn(g.srch)}</span><span>স্টেশন শেয়ার ${bn(g.shStn)}</span><span>অ্যাপ শেয়ার ${bn(g.shApp)}</span><span>টিকিট বাটন ${bn(g.buy)}</span>${g.errs||g.crash?`<span style="color:var(--red)">এরর ${bn(g.errs)} · ক্র্যাশ ${bn(g.crash)}</span>`:''}</div></div></div>`; }).join(''):'<p class="sub" style="margin:0">কেউ নেই।</p>';
@@ -388,14 +393,14 @@ function renderUsers(){
   $('usrList').querySelectorAll('.seen').forEach(b=>b.onclick=e=>{ e.stopPropagation(); markSeen(b.dataset.k); });
   $('usrNote').textContent=`দেখানো হচ্ছে ${bn(Math.min(l.length,150))}টি ডিভাইস (মোট ${bn(groups.length)})। গণনা শুধু v2.40+ অ্যাপ থেকে আসে। লোড হয়েছে ${clock(loadedAt)}। অ্যাপ সর্বোচ্চ প্রতি ২০ মিনিটে তথ্য পাঠায়, তাই কিছুটা পিছিয়ে থাকতে পারে।`; }
 $('usrQ').oninput=renderUsers; $('usrF').onchange=renderUsers; $('usrS').onchange=renderUsers; $('usrReload').onclick=loadUsers;
-function userSheet(key){ const g=groups.find(x=>x.key===key); if(!g) return; const u=g.top; const rem=g.until>Date.now()?g.until-Date.now():0;
-  const remT=rem?bn(Math.floor(rem/86400000))+' দিন '+bn(Math.floor(rem%86400000/3600000))+' ঘণ্টা বাকি':'নেই';
+function userSheet(key){ const g=groups.find(x=>x.key===key); if(!g) return; const u=g.top; const now=srvNow(), rem=g.until>now?g.until-now:0, mins=Math.ceil(rem/60000);
+  const remT=rem?bn(Math.floor(mins/1440))+' দিন '+bn(Math.floor(mins%1440/60))+' ঘণ্টা '+bn(mins%60)+' মিনিট বাকি':(g.until?'শেষ হয়ে গেছে':'নেই');
   const m=g.info.msg||{};
   modal(`<h3>${esc(g.name||u.model||'ডিভাইস')}</h3>
   <div class="kv"><span>ফোন</span><span>${esc(u.model||'–')} · Android ${esc(u.android||'–')}</span><span>অ্যাপ</span><span>${u.v?'v'+esc(u.v):'–'}</span><span>ইনস্টল</span><span>${bn(g.items.length)}টি (প্রথম: ${esc(fmt(g.items[g.items.length-1].first))})</span><span>সাপোর্ট আইডি</span><span><code>${esc(u.id.slice(0,8))}</code></span><span>শেষ তথ্য এসেছে</span><span>${esc(fmt(g.last))} (${esc(ago(g.last))})</span></div>
   <div class="mini" style="margin:8px 0"><span>খোলা ${bn(g.opens)}</span><span>সময় ${dur(g.secs)}</span><span>ট্রেন খোঁজা ${bn(g.find)}</span><span>সার্চ ${bn(g.srch)}</span><span>স্টেশন শেয়ার ${bn(g.shStn)}</span><span>অ্যাপ শেয়ার ${bn(g.shApp)}</span><span>টিকিট বাটন ${bn(g.buy)}</span><span>টেলিগ্রাম ${bn(g.tg)}</span><span>ইমেইল ${bn(g.em)}</span><span>এরর ${bn(g.errs)}</span><span>ক্র্যাশ ${bn(g.crash)}${u.crashLast?' ('+esc(u.crashLast)+')':''}</span></div>
   <div class="sec"><label class="f">নাম (শুধু আপনি দেখবেন)</label><input type="text" id="uName" maxlength="40" value="${esc(g.name)}"></div>
-  <div class="sec"><label class="f">ফ্রি ব্যবহারের মেয়াদ: ${remT}</label><div class="two"><div><input type="number" id="uD" min="0" placeholder="দিন" inputmode="numeric"></div><div><input type="number" id="uH" min="0" max="23" placeholder="ঘণ্টা" inputmode="numeric"></div></div><p class="sub" style="margin:4px 0 0">এখন থেকে গণনা। খালি রাখলে মেয়াদ বদলাবে না। "০" দিলে মেয়াদ বাতিল।</p></div>
+  <div class="sec"><label class="f">ফ্রি ব্যবহারের মেয়াদ: ${remT}</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><input type="number" id="uD" min="0" placeholder="দিন" inputmode="numeric"></div><div><input type="number" id="uH" min="0" max="23" placeholder="ঘণ্টা" inputmode="numeric"></div><div><input type="number" id="uM" min="0" max="59" placeholder="মিনিট" inputmode="numeric"></div></div><p class="sub" style="margin:4px 0 0">এখন থেকে গণনা। খালি রাখলে মেয়াদ বদলাবে না। "০" দিলে মেয়াদ বাতিল। মেইন সুইচ বন্ধ থাকলেও কাজ করবে।</p></div>
   <div class="sec"><label class="f">এই ব্যবহারকারীকে বার্তা পাঠান${m.bn||m.en?' (একটা বার্তা আছে)':''}</label><textarea id="uMb" placeholder="বাংলা">${esc(m.bn||'')}</textarea><textarea id="uMe" placeholder="English" style="margin-top:6px">${esc(m.en||'')}</textarea><select id="uMl" style="margin-top:6px"><option value="info">তথ্য</option><option value="warn">সতর্কতা</option><option value="ok">সুখবর</option></select><p class="sub" style="margin:4px 0 0">খালি রাখলে বার্তা সরে যায়। ব্যবহারকারী অ্যাপ খুললে দেখবে।</p></div>
   ${g.blocked?`<div class="note red">ব্লক করা আছে${(blocked.get(u.id)||{}).note?': '+esc(blocked.get(u.id).note):''}${g.dk&&bdev.has(g.dk)?' (ডিভাইস ব্লক)':''}</div>`:'<label class="f">ব্লকের কারণ (শুধু আপনি দেখবেন)</label><input type="text" id="bnote" maxlength="120">'}
   <div class="acts"><button class="btn o" id="mc">বন্ধ</button>${g.ghost?'':`<button class="btn o" id="udel1">${g.items.length>1?'এই ডিভাইস মুছুন':'এই সারি মুছুন'}</button>`}${g.blocked?'<button class="btn o" id="unb">আনব্লক</button>':'<button class="btn r" id="dob">ব্লক</button>'}<button class="btn" id="usv">সেভ</button></div>`);
@@ -404,8 +409,8 @@ function userSheet(key){ const g=groups.find(x=>x.key===key); if(!g) return; con
   if(g.blocked) $('unb').onclick=()=>setBlockG(g,false); else $('dob').onclick=()=>setBlockG(g,true,$('bnote').value.trim());
   if($('udel1')) $('udel1').onclick=()=>delOne(g); }
 async function saveInfo(g){ try{
-    const old=g.info||{}; let until=old.until||0; const dv=$('uD').value.trim(), hv=$('uH').value.trim();
-    if(dv!==''||hv!==''){ const d=parseInt(dv)||0,h=parseInt(hv)||0; until=(d||h)?Date.now()+d*86400000+h*3600000:0; }
+    const old=g.info||{}; let until=old.until||0; const dv=$('uD').value.trim(), hv=$('uH').value.trim(), mv=$('uM').value.trim();
+    if(dv!==''||hv!==''||mv!==''){ const d=parseInt(dv)||0,h=parseInt(hv)||0,mi=parseInt(mv)||0; if(d||h||mi){ await syncTime(); until=srvNow()+d*86400000+h*3600000+mi*60000; } else until=0; }
     const bnT=$('uMb').value.trim(), enT=$('uMe').value.trim(); let msg=old.msg||null;
     if(!bnT&&!enT) msg=null; else if(!msg||msg.bn!==bnT||msg.en!==enT||msg.level!==$('uMl').value) msg={id:Date.now().toString(36),bn:bnT,en:enT,level:$('uMl').value};
     const data={name:$('uName').value.trim().slice(0,40),until,at:serverTimestamp(),by:me.email}; if(old.seenTg!=null) data.seenTg=old.seenTg; if(msg) data.msg=msg;
