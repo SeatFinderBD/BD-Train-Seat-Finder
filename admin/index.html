@@ -119,6 +119,7 @@ a{color:var(--g2)}
 <section class="view" id="v-sw">
 <h2>বাটন ও ফিচার</h2><p class="sub">সুইচ বন্ধ করলে অ্যাপে ওই জিনিসটা সরে যায়। নতুন ভার্সনের (v2.35+) অ্যাপে কাজ করবে।</p>
 <div id="flags"></div>
+<div class="card"><h3>খবর লুকান</h3><p class="hint">টিক দিয়ে "সেভ" চাপলে ঐ খবরটা অ্যাপে আর দেখাবে না।</p><div id="newsList"></div></div>
 <div id="locked"></div>
 </section>
 
@@ -142,6 +143,7 @@ a{color:var(--g2)}
 <div class="card"><h3>টিকিট কত দিন আগে</h3><p class="hint">অ্যাপের ক্যালেন্ডারে আজ থেকে কত দিন পর পর্যন্ত তারিখ চাপা যাবে। শূন্য মানে নিজে থেকে (৩১ ডিসেম্বর পর্যন্ত ১০, ১ জানুয়ারি ২০২৭ থেকে ৭)। ভার্সন v2.47+ এ কাজ করে।</p>
 <label class="f">দিন</label><input type="number" id="bkd" min="0" max="30" step="1" inputmode="numeric"></div>
 
+<div class="card"><h3>মিনিটে সর্বোচ্চ সার্চ</h3><p class="hint">একজন ব্যবহারকারী এর বেশি সার্চ করলে অ্যাপ এক মিনিট থামায়। ৩ থেকে ৬০।</p><input type="number" id="spm" min="3" max="60"></div>
 <div class="card"><h3>অনলাইন চার্জ (প্রতি টিকিট)</h3><p class="hint">অ্যাপের ট্রিপ খরচ হিসাবে প্রতি টিকিটে যত টাকা অনলাইন চার্জ ধরা হবে। ডিফল্ট ২০। ভার্সন v2.52+ এ কাজ করে।</p>
 <label class="f">টাকা</label><input type="number" id="ofee" min="0" max="200" step="1" inputmode="numeric"></div>
 
@@ -207,6 +209,8 @@ let toastT; const toast=m=>{ const t=$('toast'); t.textContent=m; t.classList.ad
 /* ---------- features (every switch the app understands) ---------- */
 const FLAGS=[
  {g:'নিচের মেনু',items:[
+  {k:'news',t:'"নিউজ" (রেলের খবর)',d:'বন্ধ করলে অ্যাপের নিচের মেনু থেকে নিউজ সরে যায়।'},
+  {k:'newsImg',t:'খবরের ছবি',d:'বন্ধ করলে পত্রিকার ছবির বদলে আমাদের আঁকা চিহ্ন দেখায়।'},
   {k:'track',t:'"ট্রেন কোথায়" (পুরো অপশন)',d:'বন্ধ করলে অ্যাপের নিচের মেনু থেকে ও ওয়েবসাইট থেকে পুরো সরে যায়।'}]},
  {g:'খোঁজা ও ফলাফল',items:[
   {k:'favs',t:'সেভ করা রুট',d:'"এই রুট সেভ করুন" বাটন ও সেভ করা রুটগুলো।'},
@@ -234,9 +238,11 @@ const FLAGS=[
   {k:'trEmail',t:'মেয়াদ শেষ পর্দায় ইমেইল বাটন',d:'ফ্রি মেয়াদ শেষ হওয়া ব্যবহারকারী এখান থেকে ইমেইল পাঠাতে পারে। অ্যাপ v2.64 থেকে।'}]}
 ];
 const FKEYS=FLAGS.flatMap(g=>g.items.map(i=>i.k)); const FNAME={}; FLAGS.forEach(g=>g.items.forEach(i=>FNAME[i.k]=i.t));
-const DEF=()=>({flags:Object.fromEntries(FKEYS.map(k=>[k,true])),notice:{on:false,level:'info',bn:'',en:''},maintenance:{on:false,bn:'',en:''},minVersion:0,bookingDays:0,maxFavs:2,onlineFee:20,blockedMsg:{bn:'',en:''},trial:{on:false,days:7,hours:0},trialMsg:{bn:'',en:''}});
+const DEF=()=>({flags:Object.fromEntries(FKEYS.map(k=>[k,true])),notice:{on:false,level:'info',bn:'',en:''},maintenance:{on:false,bn:'',en:''},minVersion:0,bookingDays:0,maxFavs:2,onlineFee:20,blockedMsg:{bn:'',en:''},trial:{on:false,days:7,hours:0},trialMsg:{bn:'',en:''},newsHide:[],searchPerMin:10});
 function norm(c){ const d=DEF(); c=c||{}; FKEYS.forEach(k=>{ d.flags[k]=!(c.flags&&c.flags[k]===false); });
   Object.assign(d.notice,c.notice||{}); Object.assign(d.maintenance,c.maintenance||{}); Object.assign(d.blockedMsg,c.blockedMsg||{}); Object.assign(d.trial,c.trial||{}); Object.assign(d.trialMsg,c.trialMsg||{}); d.trial.on=d.trial.on===true; d.trial.days=Math.max(0,parseInt(d.trial.days)||0); d.trial.hours=Math.max(0,Math.min(23,parseInt(d.trial.hours)||0));
+  d.newsHide=Array.isArray(c.newsHide)?c.newsHide.slice(-200):[];
+  { const n=parseInt(c.searchPerMin); d.searchPerMin=n>=3&&n<=60?n:10; }
   d.minVersion=parseInt(c.minVersion)||0; { const n=parseInt(c.onlineFee); d.onlineFee=n>=0&&n<=200?n:20; } d.maxFavs=Math.max(1,Math.min(10,parseInt(c.maxFavs)||2)); d.bookingDays=Math.max(0,Math.min(30,parseInt(c.bookingDays)||0)); d.notice.on=d.notice.on===true; d.maintenance.on=d.maintenance.on===true;
   ['bn','en'].forEach(l=>{ d.notice[l]=d.notice[l]||''; d.maintenance[l]=d.maintenance[l]||''; d.blockedMsg[l]=d.blockedMsg[l]||''; d.trialMsg[l]=d.trialMsg[l]||''; }); return d; }
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -280,6 +286,7 @@ const LOCKED=[
   ['অ্যাপ নিজে বন্ধ-চালু (টাইটেলে দুইবার চাপ)','দরকার নেই, তাই বন্ধ। ভুল করে চাপলে পেজ রিফ্রেশ হয়ে যেত।']];
 function renderLocked(){ const el=$('locked'); if(!el) return; el.innerHTML='<div class="card"><h3>এখন কোডে বন্ধ থাকা ফিচার</h3><p style="margin:2px 0 8px;font-size:13px;opacity:.75">এগুলো এখান থেকে চালু করা যায় না। চালু করতে চাইলে আমাকে বলবেন।</p>'+LOCKED.map(x=>`<div class="row"><div class="tx"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div><span class="st off">বন্ধ</span></div>`).join('')+'</div>'; }
 function renderFlags(){
+  setTimeout(renderNews,0);
   $('flags').innerHTML=FLAGS.map(g=>`<div class="card"><h3>${esc(g.g)}</h3>`+g.items.map(i=>{ const on=state.flags[i.k];
     return `<div class="row"><div class="tx"><b>${esc(i.t)}</b><span>${esc(i.d)}</span></div><span class="st ${on?'':'off'}" id="st_${i.k}">${on?'চালু':'বন্ধ'}</span><label class="sw${i.warn?' warn':''}"><input type="checkbox" data-k="${i.k}" ${on?'checked':''}><i></i></label></div>`; }).join('')+'</div>').join('');
   $('flags').querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{ state.flags[c.dataset.k]=c.checked; const s=$('st_'+c.dataset.k); s.textContent=c.checked?'চালু':'বন্ধ'; s.classList.toggle('off',!c.checked); renderBar(); });
@@ -287,18 +294,28 @@ function renderFlags(){
 function renderMsg(){
   $('n_on').checked=state.notice.on; $('n_level').value=state.notice.level||'info'; $('n_bn').value=state.notice.bn; $('n_en').value=state.notice.en;
   $('m_on').checked=state.maintenance.on; $('m_bn').value=state.maintenance.bn; $('m_en').value=state.maintenance.en;
-  $('minv').value=state.minVersion; $('bkd').value=state.bookingDays; $('mxf').value=state.maxFavs; $('ofee').value=state.onlineFee; $('b_bn').value=state.blockedMsg.bn; $('b_en').value=state.blockedMsg.en; $('t_on').checked=state.trial.on; $('t_d').value=state.trial.days; $('t_h').value=state.trial.hours; $('t_bn').value=state.trialMsg.bn; $('t_en').value=state.trialMsg.en; prevNote(); minHint();
+  $('minv').value=state.minVersion; $('bkd').value=state.bookingDays; $('mxf').value=state.maxFavs; $('ofee').value=state.onlineFee; $('spm').value=state.searchPerMin; $('b_bn').value=state.blockedMsg.bn; $('b_en').value=state.blockedMsg.en; $('t_on').checked=state.trial.on; $('t_d').value=state.trial.days; $('t_h').value=state.trial.hours; $('t_bn').value=state.trialMsg.bn; $('t_en').value=state.trialMsg.en; prevNote(); minHint();
 }
 function bindMsg(){
   const m=(id,fn)=>$(id).addEventListener('input',()=>{ fn(); prevNote(); minHint(); renderBar(); }); const c=(id,fn)=>$(id).addEventListener('change',()=>{ fn(); prevNote(); renderBar(); });
   c('n_on',()=>state.notice.on=$('n_on').checked); c('n_level',()=>state.notice.level=$('n_level').value); m('n_bn',()=>state.notice.bn=$('n_bn').value); m('n_en',()=>state.notice.en=$('n_en').value);
   c('m_on',()=>state.maintenance.on=$('m_on').checked); m('m_bn',()=>state.maintenance.bn=$('m_bn').value); m('m_en',()=>state.maintenance.en=$('m_en').value);
+  m('spm',()=>{ const n=parseInt($('spm').value); state.searchPerMin=n>=3&&n<=60?n:10; });
   m('ofee',()=>{ const n=parseInt($('ofee').value); state.onlineFee=n>=0&&n<=200?n:20; }); m('mxf',()=>state.maxFavs=Math.max(1,Math.min(10,parseInt($('mxf').value)||2))); m('bkd',()=>state.bookingDays=Math.max(0,Math.min(30,parseInt($('bkd').value)||0))); m('minv',()=>state.minVersion=Math.max(0,parseInt($('minv').value)||0)); c('t_on',()=>state.trial.on=$('t_on').checked); m('t_d',()=>state.trial.days=Math.max(0,parseInt($('t_d').value)||0)); m('t_h',()=>state.trial.hours=Math.max(0,Math.min(23,parseInt($('t_h').value)||0))); m('t_bn',()=>state.trialMsg.bn=$('t_bn').value); m('t_en',()=>state.trialMsg.en=$('t_en').value); m('b_bn',()=>state.blockedMsg.bn=$('b_bn').value); m('b_en',()=>state.blockedMsg.en=$('b_en').value);
 }
 bindMsg();
 function prevNote(){ const n=state.notice; const t=n.bn||n.en; $('n_prev').innerHTML=t?`<div class="preview ${n.level==='warn'?'warn':n.level==='ok'?'ok':''}"><b>প্রিভিউ${n.on?'':' (বন্ধ আছে)'}:</b> ${esc(t)}</div>`:''; }
 function minHint(){ const v=state.minVersion; let h=latestCode?`সর্বশেষ প্রকাশিত: ${esc(latestName)} (ভার্সনকোড ${bn(latestCode)})`:''; if(v&&latestCode&&v>latestCode) h+=` <b style="color:var(--red)">⚠ এটা প্রকাশিত ভার্সনের চেয়ে বেশি, সেভ করা যাবে না।</b>`; $('minvHint').innerHTML=h; }
 $('reset').onclick=()=>{ const b=state.blockedMsg; state=norm(); state.blockedMsg=b; renderFlags(); renderMsg(); renderBar(); toast('ডিফল্ট বসেছে, "সেভ" চাপুন'); };
+
+/* ---------- hide a single headline ---------- */
+let NEWSL=null;
+function renderNews(){ const el=$('newsList'); if(!el||!state) return;
+  if(!NEWSL){ el.innerHTML='<p class="hint">খবরের তালিকা এখনো পাওয়া যায়নি।</p>'; return; }
+  el.innerHTML=NEWSL.slice(0,40).map((x,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #e3e8e5"><input type="checkbox" data-i="${i}" ${state.newsHide.includes(x.u)?'checked':''}><span><b>${esc(x.s)}</b><br>${esc(x.t)}</span></label>`).join('')||'<p class="hint">কোনো খবর নেই।</p>'; }
+$('newsList').addEventListener('change',e=>{ const c=e.target.closest('input[data-i]'); if(!c) return; const u=NEWSL[+c.dataset.i].u;
+  state.newsHide=state.newsHide.filter(x=>x!==u); if(c.checked) state.newsHide.push(u); renderBar(); });
+fetch('https://raw.githubusercontent.com/SeatFinderBD/BD-Train-Seat-Finder/news/news.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{ NEWSL=j.items; renderNews(); }).catch(()=>{});
 
 /* ---------- diff + save ---------- */
 function diff(a,b){ const o=[]; FKEYS.forEach(k=>{ if(a.flags[k]!==b.flags[k]) o.push({t:`${FNAME[k]}: ${a.flags[k]?'চালু':'বন্ধ'} → ${b.flags[k]?'চালু':'বন্ধ'}`,danger:b.flags[k]===false&&k==='saveLogin'}); });
@@ -315,9 +332,11 @@ function diff(a,b){ const o=[]; FKEYS.forEach(k=>{ if(a.flags[k]!==b.flags[k]) o
   if(a.trial.days!==b.trial.days||a.trial.hours!==b.trial.hours) o.push({t:`ফ্রি মেয়াদ: ${bn(b.trial.days)} দিন ${bn(b.trial.hours)} ঘণ্টা`,danger:b.trial.on});
   if(a.trialMsg.bn!==b.trialMsg.bn||a.trialMsg.en!==b.trialMsg.en) o.push({t:'ফ্রি মেয়াদের বার্তা বদলেছে'});
   if(a.blockedMsg.bn!==b.blockedMsg.bn||a.blockedMsg.en!==b.blockedMsg.en) o.push({t:'ব্লক বার্তা বদলেছে'});
+  if(JSON.stringify(a.newsHide)!==JSON.stringify(b.newsHide)) o.push({t:`লুকানো খবর: ${bn(a.newsHide.length)} → ${bn(b.newsHide.length)}টি`});
+  ch(`মিনিটে সর্বোচ্চ সার্চ: ${bn(a.searchPerMin)} → ${bn(b.searchPerMin)}`,a.searchPerMin,b.searchPerMin);
   return o; }
 function renderBar(){ const d=diff(saved,state); $('savebar').classList.toggle('on',d.length>0); $('saveTxt').textContent=bn(d.length)+'টি পরিবর্তন সেভ হয়নি'; }
-$('discard').onclick=()=>{ state=clone(saved); renderFlags(); renderMsg(); renderBar(); };
+$('discard').onclick=()=>{ state=clone(saved); renderFlags(); renderNews(); renderMsg(); renderBar(); };
 $('save').onclick=()=>{
   const d=diff(saved,state); if(!d.length) return;
   if(state.minVersion&&latestCode&&state.minVersion>latestCode){ modal('<h3>সেভ করা যাবে না</h3><p>ন্যূনতম ভার্সনকোড প্রকাশিত ভার্সনের ('+bn(latestCode)+') চেয়ে বেশি। এতে সবাই আটকে যাবে।</p><div class="acts"><button class="btn" id="mok">ঠিক আছে</button></div>'); $('mok').onclick=closeModal; return; }
