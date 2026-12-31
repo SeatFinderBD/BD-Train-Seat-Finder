@@ -25,7 +25,8 @@ service cloud.firestore {
     // one small record per install, written by the app itself (anonymous sign-in), read by the admin only
     function okCounters(d) {
       return d.keys().hasOnly(['v','vc','android','model','dk','first','last','n','crashLast',
-                               'opens','secs','find','srch','shStn','shApp','buy','tg','em','errs','crash'])
+                               'opens','secs','find','srch','shStn','shApp','buy','tg','em','errs','crash',
+                               'tSearch','tTrack','tNews','tMore','nSearch','nTrack','nNews','nMore'])
         && d.keys().hasAll(['v','vc','android','model','first','last','n'])
         && d.v is string && d.v.size() < 30
         && d.vc is int
@@ -43,7 +44,15 @@ service cloud.firestore {
         && (!('tg' in d) || (d.tg is int && d.tg >= 0 && d.tg < 10000000))
         && (!('em' in d) || (d.em is int && d.em >= 0 && d.em < 10000000))
         && (!('errs' in d) || (d.errs is int && d.errs >= 0 && d.errs < 10000000))
-        && (!('crash' in d) || (d.crash is int && d.crash >= 0 && d.crash < 10000000));
+        && (!('crash' in d) || (d.crash is int && d.crash >= 0 && d.crash < 10000000))
+        && (!('tSearch' in d) || (d.tSearch is int && d.tSearch >= 0 && d.tSearch < 1000000000))
+        && (!('tTrack' in d) || (d.tTrack is int && d.tTrack >= 0 && d.tTrack < 1000000000))
+        && (!('tNews' in d) || (d.tNews is int && d.tNews >= 0 && d.tNews < 1000000000))
+        && (!('tMore' in d) || (d.tMore is int && d.tMore >= 0 && d.tMore < 1000000000))
+        && (!('nSearch' in d) || (d.nSearch is int && d.nSearch >= 0 && d.nSearch < 1000000000))
+        && (!('nTrack' in d) || (d.nTrack is int && d.nTrack >= 0 && d.nTrack < 1000000000))
+        && (!('nNews' in d) || (d.nNews is int && d.nNews >= 0 && d.nNews < 1000000000))
+        && (!('nMore' in d) || (d.nMore is int && d.nMore >= 0 && d.nMore < 1000000000));
     }
     match /installs/{id} {
       allow read, delete: if isAdmin();

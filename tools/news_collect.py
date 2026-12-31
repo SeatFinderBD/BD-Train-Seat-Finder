@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Collect railway headlines into news.json (headline, paper, time, link, the paper's own photo link).
-Obeys robots.txt, identifies itself, keeps 7 days. No article text is stored or copied."""
+Obeys robots.txt, identifies itself, keeps 7 days; only the latest passenger notice of the railway is kept, however old. No article text is stored or copied."""
 import gzip, html, json, re, sys, time, unicodedata, urllib.parse, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -23,6 +23,10 @@ TOPIC = ('প্রথম আলো', 'https://www.prothomalo.com/topic/%E0%A6%B
 NOTICES = 'https://railway.gov.bd/pages/notices'
 STAFF = re.compile('নিয়োগ|বদলি|পদায়ন|পদোন্নতি|ছুটি|অবসর|পিআরএল|পেনশন|ভবিষ্য|অনাপত্তি|এনওসি|পাসপোর্ট')
 STAFF = re.compile(unicodedata.normalize('NFC', STAFF.pattern))
+NOTICE = 'রেলওয়ে নোটিশ'
+# only notices a passenger cares about: meetings and tenders are office business
+ABOUT = re.compile(unicodedata.normalize('NFC', 'ট্রেন|টিকেট|টিকিট|যাত্রী|ভাড়া|সময়সূচি|জরুরি'))
+OFFICE = re.compile(unicodedata.normalize('NFC', 'সভা|দরপত্র|দরপ্রস্তাব|টেন্ডার|ইজারা|(?i:tender|pre-bid)'))
 RB = {}
 
 def get(url, limit=4000000):
@@ -90,7 +94,9 @@ def main(out, old):
     except Exception: pass
     def add(paper, lang, title, url, d, img):
         if not (title and url.startswith('https://') and d and floor <= d <= now + timedelta(hours=1)): return
-        if url in keep: return
+        dead = 'https://cdn.dhakapost.com/'   # their sitemap's photo links answer 404; the article page has the working one
+        if img.startswith(dead): img = ''
+        if url in keep and not keep[url]['i'].startswith(dead): return
         if not img:
             try: img = meta(url)[2]
             except Exception: pass
@@ -116,23 +122,31 @@ def main(out, old):
     except Exception as e: print('FAIL topic', type(e).__name__, str(e)[:80])
     try:  # official notices: title + link from the board
         t = page(NOTICES).decode('utf-8', 'replace')
-        n = 0
+        found = []
         for r in re.findall(r'<tr[\s\S]*?</tr>', t):
             day = re.search(r'(\d{1,2}/\d{1,2}/\d{4})</td>', r)
             title = re.search(r'<td[^>]*data-column="title"[^>]*>([\s\S]*?)</td>', r)
-            link = re.search(r'<a[^>]+href="(https://[^"]+)"', r)
+            link = re.search(r'<a[^>]+href="([^"#]+)"', r)
             if not (day and title and link): continue
             name = clean(re.sub(r'<[^>]+>', ' ', title.group(1)))
-            if STAFF.search(name): continue   # staff orders are not news for passengers
+            if STAFF.search(name) or OFFICE.search(name) or not ABOUT.search(name): continue
             d = datetime.strptime(day.group(1), '%m/%d/%Y').replace(hour=12, tzinfo=BN)
-            url = html.unescape(link.group(1))
-            if floor <= d <= now + timedelta(days=1) and url not in keep and n < 8:
-                keep[url] = {'s': 'রেলওয়ে নোটিশ', 'l': 'bn', 't': name[:200], 'u': url, 'd': min(d, now).isoformat(), 'i': ''}; n += 1
-        print('OK notices added', n)
+            # a notice without a PDF links to its own page with a relative, Bengali address
+            url = urllib.parse.urljoin(NOTICES, urllib.parse.quote(html.unescape(link.group(1)), safe=':/?=&%#'))
+            if url.startswith('https://') and d <= now + timedelta(days=1):
+                found.append((d, url, name))
+        if found:   # only the latest one; the board lists the newest first, so a tie keeps the upper row
+            d, url, name = max(found, key=lambda f: f[0])
+            item = keep.get(url) or {'s': NOTICE, 'l': 'bn', 't': name[:200], 'u': url, 'd': min(d, now).isoformat(), 'i': ''}
+            for k in [k for k, x in keep.items() if x['s'] == NOTICE]: del keep[k]
+            keep[url] = item
+        print('OK notice kept', len(found[:1]))
     except Exception as e: print('FAIL notices', type(e).__name__, str(e)[:80])
-    items = [x for x in keep.values() if when(x['d']) >= floor]
-    items.sort(key=lambda x: when(x['d']), reverse=True)
-    json.dump({'at': now.isoformat(), 'items': items[:80]}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    def newest(rows): return sorted(rows, key=lambda x: when(x['d']), reverse=True)
+    notices = newest(x for x in keep.values() if x['s'] == NOTICE)[:1]
+    papers = newest(x for x in keep.values() if x['s'] != NOTICE and when(x['d']) >= floor)[:80]
+    items = newest(notices + papers)
+    json.dump({'at': now.isoformat(), 'items': items}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('total', len(items), {p: sum(x['s'] == p for x in items) for p in {x['s'] for x in items}})
     for x in items[:40]: print(' -', x['d'][:10], x['s'], '|', x['t'][:80], '| img' if x['i'] else '')
 
