@@ -47,7 +47,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 
 .chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--soft);color:var(--g)}
 .chip.r{background:var(--redbg);color:var(--red)}.chip.a{background:var(--ambbg);color:var(--amb)}.chip.m{background:#eee;color:#555}
 .bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--g2)}
-.vrow{display:grid;grid-template-columns:76px 1fr 38px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.vrow{display:grid;grid-template-columns:104px 1fr 38px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
 .note{border-radius:12px;padding:10px 14px;font-size:13.5px;background:var(--ambbg);color:var(--amb);border:1px solid #EBCF8A;margin:10px 0}
 .note.red{background:var(--redbg);color:var(--red);border-color:#f2b8b3}.note.g{background:var(--soft);color:var(--g);border-color:#b5dcc4}
 .urow{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -81,6 +81,8 @@ a{color:var(--g2)}
 .kpih{display:flex;align-items:center;gap:8px;cursor:pointer}.kpih h3{flex:1;margin:0}.kpih i{font-style:normal;color:var(--mute);font-size:18px;transition:.15s}.kpi.cl .kpih i{transform:rotate(-90deg)}.kpi.cl .kpib{display:none}
 .kpib{margin-top:10px}.kg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:640px){.kg{grid-template-columns:repeat(4,1fr)}}
 .kg div{background:var(--bg);border-radius:12px;padding:9px 11px}.kg b{display:block;font-size:22px;color:var(--g);line-height:1.15}.kg span{font-size:12.5px;color:var(--mute)}
+.rg{display:flex;gap:6px}.rg button{flex:1;border:1.5px solid var(--g2);background:#fff;color:var(--g2);border-radius:10px;padding:7px 0;font:inherit;font-size:13px;cursor:pointer}.rg button.on{background:var(--g2);color:#fff}
+.rgd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rgd[hidden]{display:none}.rgd input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:8px;font:inherit;background:#fff}
 .sel{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}.sel select{flex:1;min-width:140px}
 .mini{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--mute);margin-top:2px}
 .sec{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
@@ -105,6 +107,9 @@ a{color:var(--g2)}
 <!-- ড্যাশবোর্ড -->
 <section class="view on" id="v-dash">
 <h2>ড্যাশবোর্ড</h2><p class="sub">অ্যাপের এখনকার অবস্থা এক নজরে।</p>
+<div class="card"><h3>কবের হিসাব</h3><div class="rg" id="rg"><button type="button" data-r="1" class="on">আজ</button><button type="button" data-r="7">৭ দিন</button><button type="button" data-r="30">৩০ দিন</button><button type="button" data-r="0">তারিখ</button></div>
+<div class="rgd" id="rgd" hidden><label class="f">থেকে<input type="date" id="rgFrom"></label><label class="f">পর্যন্ত<input type="date" id="rgTo"></label></div>
+<div class="stats" id="rgStats" style="margin-top:10px"></div><p class="sub" id="rgNote" style="margin:8px 0 0"></p></div>
 <div class="stats" id="stats"></div>
 <div id="kpis"></div>
 <div class="card"><h3>এখন কী চালু আছে</h3><p class="hint">এখান থেকে সংশ্লিষ্ট ট্যাবে যাওয়া যায়।</p><div id="status"></div></div>
@@ -146,6 +151,9 @@ a{color:var(--g2)}
 <div class="card"><h3>মিনিটে সর্বোচ্চ সার্চ</h3><p class="hint">একজন ব্যবহারকারী এর বেশি সার্চ করলে অ্যাপ এক মিনিট থামায়। ৩ থেকে ৬০।</p><input type="number" id="spm" min="3" max="60"></div>
 <div class="card"><h3>অনলাইন চার্জ (প্রতি টিকিট)</h3><p class="hint">অ্যাপের ট্রিপ খরচ হিসাবে প্রতি টিকিটে যত টাকা অনলাইন চার্জ ধরা হবে। ডিফল্ট ২০। ভার্সন v2.52+ এ কাজ করে।</p>
 <label class="f">টাকা</label><input type="number" id="ofee" min="0" max="200" step="1" inputmode="numeric"></div>
+
+<div class="card"><h3>বেটা পিন</h3><p class="hint">অ্যাপে ভার্সন নম্বর চেপে ধরলে এই পিন চাইবে (অ্যাপ v2.72 থেকে)। পিন বদলালে বা মুছলে সবার বেটা বন্ধ হবে। পিন সেট না থাকলে কেউ বেটা চালু করতে পারবে না।</p>
+<label class="f">নতুন পিন (৬ থেকে ১২ সংখ্যা)</label><input type="text" id="bpin" inputmode="numeric" maxlength="12" autocomplete="off" style="-webkit-text-security:disc"><div class="sub" id="bpinState" style="margin:6px 0"></div><button class="btn o s" id="bpinDel" type="button">পিন মুছুন</button></div>
 
 <div class="card"><h3>জোর করে আপডেট</h3><p class="hint">এই ভার্সনকোডের চেয়ে পুরনো অ্যাপে "আপডেট প্রয়োজন" পর্দা আসবে। শূন্য মানে বন্ধ। কখনো সর্বশেষ প্রকাশিত ভার্সনকোডের বেশি দেবেন না, নইলে সবাই আটকে যাবে।</p>
 <label class="f">ন্যূনতম ভার্সনকোড</label><input type="number" id="minv" min="0" step="1" inputmode="numeric"><div class="sub" id="minvHint" style="margin-top:6px"></div></div>
@@ -223,6 +231,7 @@ const FLAGS=[
   {k:'shareStn',t:'স্টেশনের "শেয়ার" বাটন',d:'প্রতিটি স্টেশন কার্ডের সিটের তথ্য শেয়ার করার বাটন।'},
   {k:'calc',t:'ট্রিপের খরচ হিসাব',d:'খরচ হিসাবের বাটন, আর তার ভেতরের শেয়ার।'}]},
  {g:'"আরও" পাতা',items:[
+  {k:'verifyTk',t:'ভেরিফাই টিকিট',d:'টিকিটের QR দিয়ে রেলওয়ের সাইটে যাচাই। অ্যাপ v2.72 থেকে।'},
   {k:'saleRem',t:'টিকিট বিক্রির রিমাইন্ডার',d:'"আরও" পাতার ক্যালেন্ডার রিমাইন্ডার কার্ড।'},
   {k:'ticketHelp',t:'টিকিটের সাহায্য',d:'"আরও" পাতার টিকিটের নিয়ম ও রিফান্ডের কার্ড।'},
   {k:'guide',t:'"কীভাবে ব্যবহার করবেন" গাইড',d:'শুরুর পর্দার ধাপে ধাপে নির্দেশনা।'},
@@ -238,9 +247,10 @@ const FLAGS=[
   {k:'trEmail',t:'মেয়াদ শেষ পর্দায় ইমেইল বাটন',d:'ফ্রি মেয়াদ শেষ হওয়া ব্যবহারকারী এখান থেকে ইমেইল পাঠাতে পারে। অ্যাপ v2.64 থেকে।'}]}
 ];
 const FKEYS=FLAGS.flatMap(g=>g.items.map(i=>i.k)); const FNAME={}; FLAGS.forEach(g=>g.items.forEach(i=>FNAME[i.k]=i.t));
-const DEF=()=>({flags:Object.fromEntries(FKEYS.map(k=>[k,true])),notice:{on:false,level:'info',bn:'',en:''},maintenance:{on:false,bn:'',en:''},minVersion:0,bookingDays:0,maxFavs:2,onlineFee:20,blockedMsg:{bn:'',en:''},trial:{on:false,days:7,hours:0},trialMsg:{bn:'',en:''},newsHide:[],searchPerMin:10});
+const DEF=()=>({flags:Object.fromEntries(FKEYS.map(k=>[k,true])),notice:{on:false,level:'info',bn:'',en:''},maintenance:{on:false,bn:'',en:''},minVersion:0,bookingDays:0,maxFavs:2,onlineFee:20,blockedMsg:{bn:'',en:''},trial:{on:false,days:7,hours:0},trialMsg:{bn:'',en:''},newsHide:[],searchPerMin:10,betaPin:{h:'',s:''}});
 function norm(c){ const d=DEF(); c=c||{}; FKEYS.forEach(k=>{ d.flags[k]=!(c.flags&&c.flags[k]===false); });
   Object.assign(d.notice,c.notice||{}); Object.assign(d.maintenance,c.maintenance||{}); Object.assign(d.blockedMsg,c.blockedMsg||{}); Object.assign(d.trial,c.trial||{}); Object.assign(d.trialMsg,c.trialMsg||{}); d.trial.on=d.trial.on===true; d.trial.days=Math.max(0,parseInt(d.trial.days)||0); d.trial.hours=Math.max(0,Math.min(23,parseInt(d.trial.hours)||0));
+  d.betaPin={h:String((c.betaPin||{}).h||''),s:String((c.betaPin||{}).s||'')};
   d.newsHide=Array.isArray(c.newsHide)?c.newsHide.slice(-200):[];
   { const n=parseInt(c.searchPerMin); d.searchPerMin=n>=3&&n<=60?n:10; }
   d.minVersion=parseInt(c.minVersion)||0; { const n=parseInt(c.onlineFee); d.onlineFee=n>=0&&n<=200?n:20; } d.maxFavs=Math.max(1,Math.min(10,parseInt(c.maxFavs)||2)); d.bookingDays=Math.max(0,Math.min(30,parseInt(c.bookingDays)||0)); d.notice.on=d.notice.on===true; d.maintenance.on=d.maintenance.on===true;
@@ -292,11 +302,21 @@ function renderFlags(){
   $('flags').querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{ state.flags[c.dataset.k]=c.checked; const s=$('st_'+c.dataset.k); s.textContent=c.checked?'চালু':'বন্ধ'; s.classList.toggle('off',!c.checked); renderBar(); });
 }
 function renderMsg(){
+  $('bpin').value=''; pinState();
   $('n_on').checked=state.notice.on; $('n_level').value=state.notice.level||'info'; $('n_bn').value=state.notice.bn; $('n_en').value=state.notice.en;
   $('m_on').checked=state.maintenance.on; $('m_bn').value=state.maintenance.bn; $('m_en').value=state.maintenance.en;
   $('minv').value=state.minVersion; $('bkd').value=state.bookingDays; $('mxf').value=state.maxFavs; $('ofee').value=state.onlineFee; $('spm').value=state.searchPerMin; $('b_bn').value=state.blockedMsg.bn; $('b_en').value=state.blockedMsg.en; $('t_on').checked=state.trial.on; $('t_d').value=state.trial.days; $('t_h').value=state.trial.hours; $('t_bn').value=state.trialMsg.bn; $('t_en').value=state.trialMsg.en; prevNote(); minHint();
 }
+function pinState(){ $('bpinState').textContent=$('bpin').value&&$('bpin').value.length<6?'অন্তত ৬ সংখ্যা দিন':state.betaPin.h!==saved.betaPin.h?'নিচের "সেভ করুন" চাপলে কার্যকর হবে':state.betaPin.h?'পিন সেট আছে ✓':'পিন সেট নেই'; $('bpinDel').hidden=!state.betaPin.h; }
+const hex=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPin(pin,salt){ const e=new TextEncoder(); const k=await crypto.subtle.importKey('raw',e.encode(pin),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:100000},k,256)); }
+let pinSeq=0;
+async function pinTyped(){ const v=$('bpin').value, n=++pinSeq; let p={...saved.betaPin};
+  if(/^\d{6,12}$/.test(v)){ const s=hex(crypto.getRandomValues(new Uint8Array(16))); p={h:await hashPin(v,s),s}; }
+  if(n!==pinSeq) return; state.betaPin=p; pinState(); renderBar(); }
 function bindMsg(){
+  $('bpin').addEventListener('input',pinTyped); $('bpinDel').onclick=()=>{ pinSeq++; $('bpin').value=''; state.betaPin={h:'',s:''}; pinState(); renderBar(); };
   const m=(id,fn)=>$(id).addEventListener('input',()=>{ fn(); prevNote(); minHint(); renderBar(); }); const c=(id,fn)=>$(id).addEventListener('change',()=>{ fn(); prevNote(); renderBar(); });
   c('n_on',()=>state.notice.on=$('n_on').checked); c('n_level',()=>state.notice.level=$('n_level').value); m('n_bn',()=>state.notice.bn=$('n_bn').value); m('n_en',()=>state.notice.en=$('n_en').value);
   c('m_on',()=>state.maintenance.on=$('m_on').checked); m('m_bn',()=>state.maintenance.bn=$('m_bn').value); m('m_en',()=>state.maintenance.en=$('m_en').value);
@@ -333,6 +353,7 @@ function diff(a,b){ const o=[]; FKEYS.forEach(k=>{ if(a.flags[k]!==b.flags[k]) o
   if(a.trialMsg.bn!==b.trialMsg.bn||a.trialMsg.en!==b.trialMsg.en) o.push({t:'ফ্রি মেয়াদের বার্তা বদলেছে'});
   if(a.blockedMsg.bn!==b.blockedMsg.bn||a.blockedMsg.en!==b.blockedMsg.en) o.push({t:'ব্লক বার্তা বদলেছে'});
   if(JSON.stringify(a.newsHide)!==JSON.stringify(b.newsHide)) o.push({t:`লুকানো খবর: ${bn(a.newsHide.length)} → ${bn(b.newsHide.length)}টি`});
+  if(a.betaPin.h!==b.betaPin.h) o.push({t:b.betaPin.h?'বেটা পিন সেট/বদল':'বেটা পিন মোছা হলো'});
   ch(`মিনিটে সর্বোচ্চ সার্চ: ${bn(a.searchPerMin)} → ${bn(b.searchPerMin)}`,a.searchPerMin,b.searchPerMin);
   return o; }
 function renderBar(){ const d=diff(saved,state); $('savebar').classList.toggle('on',d.length>0); $('saveTxt').textContent=bn(d.length)+'টি পরিবর্তন সেভ হয়নি'; }
@@ -345,7 +366,7 @@ $('save').onclick=()=>{
   $('mno').onclick=closeModal; $('myes').onclick=async()=>{ $('myes').disabled=true;
     try{ await setDoc(doc(db,'app','config'),{...clone(state),updatedAt:serverTimestamp(),updatedBy:me.email});
       await addDoc(collection(db,'adminlog'),{at:serverTimestamp(),by:me.email,changes:d.map(x=>x.t)}).catch(()=>{});
-      saved=clone(state); loadedLog=false; closeModal(); renderBar(); renderStatus(); toast('সেভ হয়েছে ✓'); }
+      saved=clone(state); $('bpin').value=''; pinState(); loadedLog=false; closeModal(); renderBar(); renderStatus(); toast('সেভ হয়েছে ✓'); }
     catch(e){ closeModal(); toast('সেভ হয়নি: '+(e.code||e.message)); } };
 };
 
@@ -354,21 +375,40 @@ function modal(h){ $('box').innerHTML=h; $('modal').classList.add('on'); } funct
 $('modal').onclick=e=>{ if(e.target===$('modal')) closeModal(); };
 
 /* ---------- dashboard ---------- */
+let totalInst=null, rgDays=1;
+const DAY=86400000, dayStr=t=>new Date(t+6*3600000).toISOString().slice(0,10);   // Dhaka date (UTC+6, no summer time)
+const dayStart=s=>Date.parse(s+'T00:00:00+06:00'), today0=()=>dayStart(dayStr(srvNow()));
+const firstMs=g=>{ const a=g.items.map(u=>{ try{ return u.first.toMillis(); }catch(e){ return 0; } }).filter(x=>x); return a.length?Math.min(...a):0; };
+const isBetaG=g=>!g.ghost&&latestCode>0&&(g.top.vc||0)>latestCode;
+function renderTop(){ const v=x=>x==null?'–':bn(x), beta=loadedUsers&&latestCode?groups.filter(isBetaG).length:null;
+  $('stats').innerHTML=[['মোট ইনস্টল',totalInst],['বেটা ব্যবহারকারী',beta]].map(s=>`<div class="stat"><b>${v(s[1])}</b><span>${s[0]}</span></div>`).join(''); }
+function renderRange(){
+  const now=today0(); let from=now-(rgDays-1)*DAY, to=now+DAY;
+  if(!rgDays){ const a=$('rgFrom').value, b=$('rgTo').value; from=a?dayStart(a):NaN; to=b?dayStart(b)+DAY:NaN; }
+  const ok=loadedUsers&&from<to, list=ok?groups.filter(g=>!g.ghost):[], toNow=to>now;
+  const fresh=list.filter(g=>{ const f=firstMs(g); return f>=from&&f<to; }).length, act=list.filter(g=>lastMs(g)>=from).length;
+  $('rgStats').innerHTML=[['সক্রিয় ডিভাইস',ok&&toNow?bn(act):'–'],['নতুন ডিভাইস',ok?bn(fresh):'–']].map(s=>`<div class="stat"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('');
+  $('rgNote').textContent=!loadedUsers?'লোড হচ্ছে…':!ok?'ঠিক তারিখ দিন।':!toNow?'পুরোনো তারিখে সক্রিয়র সংখ্যা জানা যায় না (শুধু শেষ ব্যবহারের সময় থাকে)।':'দিন শুরু হয় রাত ১২টায় (বাংলাদেশ সময়)।'; }
+$('rg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ rgDays=+b.dataset.r; $('rg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); $('rgd').hidden=!!rgDays;
+  if(!rgDays){ const t=dayStr(srvNow()); $('rgTo').max=$('rgFrom').max=t; if(!$('rgTo').value) $('rgTo').value=t; if(!$('rgFrom').value) $('rgFrom').value=dayStr(srvNow()-6*DAY); } renderRange(); });
+$('rgFrom').onchange=$('rgTo').onchange=renderRange;
+
 async function loadLatest(){ try{ const r=await fetch('https://api.github.com/repos/SeatFinderBD/BD-Train-Seat-Finder/releases/latest'); const j=await r.json(); latestName=j.name||j.tag_name; latestCode=parseInt(String(j.tag_name).replace(/\D/g,''))||0;
-  $('latest').innerHTML=`<b>${esc(latestName)}</b> · ভার্সনকোড ${bn(latestCode)} · ${esc(fmt(j.published_at))}`; minHint(); }catch(e){ $('latest').textContent='জানা যায়নি'; } }
+  $('latest').innerHTML=`<b>${esc(latestName)}</b> · ভার্সনকোড ${bn(latestCode)} · ${esc(fmt(j.published_at))}`; minHint(); if(loadedUsers){ renderTop(); renderVers(); } }catch(e){ $('latest').textContent='জানা যায়নি'; } }
 async function cnt(q){ try{ return (await getCountFromServer(q)).data().count; }catch(e){ return null; } }
 async function loadStats(){
-  const ic=collection(db,'installs'), day=86400000, now=Date.now(), since=d=>Timestamp.fromMillis(now-d*day);
-  const [t,a1,a7,a30,bl]=await Promise.all([cnt(ic),cnt(query(ic,where('last','>=',since(1)))),cnt(query(ic,where('last','>=',since(7)))),cnt(query(ic,where('last','>=',since(30)))),cnt(collection(db,'blocked'))]);
+  const ic=collection(db,'installs');
+  await syncTime();
+  const [t,bl]=await Promise.all([cnt(ic),cnt(collection(db,'blocked'))]);
   const v=x=>x==null?'–':bn(x);
-  $('stats').innerHTML=[['মোট ইনস্টল',t],['আজ সক্রিয় (২৪ ঘণ্টা)',a1],['৭ দিনে সক্রিয়',a7],['৩০ দিনে সক্রিয়',a30]].map(s=>`<div class="stat"><b>${v(s[1])}</b><span>${s[0]}</span></div>`).join('');
+  totalInst=t; renderTop();
   window.__blk=bl; renderStatus(); if(!loadedUsers) loadUsers();
   $('dashNote').innerHTML='সংখ্যাগুলো শুধু <b>v2.35 বা নতুন</b> অ্যাপ থেকে আসে, আর প্রতি ৩ ঘণ্টায় একবার হালনাগাদ হয়, তাই সামান্য কম দেখাতে পারে। সংখ্যা ফাঁকা বা "–" থাকলে Firestore চালু ও নিয়ম বসানো হয়েছে কিনা দেখুন।';
-  if(loadedUsers) renderVers(); }
+  if(loadedUsers){ renderVers(); renderRange(); } }
 function renderVers(){   // per device (its newest install), not per install
-  const list=groups.filter(g=>!g.ghost), m={}; list.forEach(g=>{ const v=g.top.v||'?'; m[v]=(m[v]||0)+1; }); const tot=list.length||1;
+  const list=groups.filter(g=>!g.ghost), m={}, beta=new Set(); list.forEach(g=>{ const v=g.top.v||'?'; m[v]=(m[v]||0)+1; if(isBetaG(g)) beta.add(v); }); const tot=list.length||1;
   $('verHint').textContent=`${bn(list.length)}টি ডিভাইসের হিসাব (একই ফোনে কয়েকবার ইনস্টল হলেও একবার ধরা হয়)।`;
-  $('vers').innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="vrow"><span>v${esc(k)}</span><div class="bar"><i style="width:${Math.round(n/tot*100)}%"></i></div><b>${bn(n)}</b></div>`).join('')||'<p class="sub">এখনো কেউ নেই।</p>'; }
+  $('vers').innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="vrow"><span>v${esc(k)}${beta.has(k)?' <span class="chip a">বেটা</span>':''}</span><div class="bar"><i style="width:${Math.round(n/tot*100)}%"></i></div><b>${bn(n)}</b></div>`).join('')||'<p class="sub">এখনো কেউ নেই।</p>'; }
 function renderStatus(){ const off=FKEYS.filter(k=>!saved.flags[k]); const go=t=>`onclick="__go('${t}')"`;
   const r=(t,chip,tab)=>`<div class="urow" ${go(tab)}><div class="tx"><b>${t}</b></div>${chip}</div>`;
   $('status').innerHTML=r('নোটিস বার',saved.notice.on?'<span class="chip a">চালু</span>':'<span class="chip m">বন্ধ</span>','msg')
@@ -398,11 +438,11 @@ async function loadUsers(){
   $('usrList').textContent='লোড হচ্ছে…';
   try{ const [s,b,d,i]=await Promise.all([getDocs(query(collection(db,'installs'),orderBy('last','desc'),limit(500))),getDocs(collection(db,'blocked')),getDocs(collection(db,'blockedDevices')),getDocs(collection(db,'userinfo'))]);
     users=s.docs.map(x=>({id:x.id,...x.data()})); blocked=new Map(b.docs.map(x=>[x.id,x.data()])); bdev=new Map(d.docs.map(x=>[x.id,x.data()])); uinfo=new Map(i.docs.map(x=>[x.id,x.data()]));
-    window.__blk=blocked.size; loadedAt=Date.now(); buildGroups(); loadedUsers=true; renderUsers(); renderKpis(); renderVers(); }
+    window.__blk=blocked.size; loadedAt=Date.now(); buildGroups(); loadedUsers=true; renderUsers(); renderKpis(); renderVers(); renderTop(); renderRange(); }
   catch(e){ $('usrList').textContent='পড়া যায়নি: '+(e.code||e.message); } }
 const lastMs=g=>{ try{ return g.last.toMillis(); }catch(e){ return 0; } };
 const isOver=g=>g.until>0&&g.until<=srvNow();   // a period given to this user has run out
-const isAct=u=>{ try{ return Date.now()-u.last.toDate()<86400000; }catch(e){ return false; } };
+const isAct=u=>{ try{ return u.last.toMillis()>=today0(); }catch(e){ return false; } };   // since 00:00 today
 function renderUsers(){
   const q=($('usrQ').value||'').trim().toLowerCase(), f=$('usrF').value, so=$('usrS').value; let l=groups.slice();
   if(f==='blk') l=l.filter(g=>g.blocked); if(f==='act') l=l.filter(g=>g.items.some(isAct)); if(f==='tg') l=l.filter(g=>g.tgNew>0); if(f==='tr') l=l.filter(g=>g.until>0); if(f==='ex') l=l.filter(isOver); if(f==='nm') l=l.filter(g=>g.name); if(f==='err') l=l.filter(g=>g.errs>0||g.crash>0);
@@ -473,7 +513,7 @@ const KP=[['use','ব্যবহার',[['opens','অ্যাপ খোলা
 const kpState=(()=>{ try{ return JSON.parse(localStorage.getItem('kpcl')||'{}'); }catch(e){ return {}; } })();
 function renderKpis(){ if(!loadedUsers&&!users.length) return; const act=n=>groups.filter(g=>g.last&&Date.now()-lastMs(g)<n*86400000).length;
   const sum=k=>groups.reduce((n,g)=>n+(g[k]||0),0);
-  const dev=[['ডিভাইস',groups.filter(g=>!g.ghost).length],['৭ দিনে সক্রিয়',act(7)],['একাধিক ইনস্টল',groups.filter(g=>g.items.length>1).length],['ব্লক ডিভাইস',groups.filter(g=>g.blocked).length]];
+  const dev=[['ডিভাইস',groups.filter(g=>!g.ghost).length],['একাধিক ইনস্টল',groups.filter(g=>g.items.length>1).length],['ব্লক ডিভাইস',groups.filter(g=>g.blocked).length]];
   const cards=[['dev','ডিভাইস',dev.map(x=>[x[0],bn(x[1])])]].concat(KP.map(c=>[c[0],c[1],c[2].map(x=>[x[1],x[2]?dur(sum(x[0])):bn(sum(x[0]))])]));
   $('kpis').innerHTML=cards.map(c=>`<div class="card kpi ${kpState[c[0]]?'cl':''}" data-c="${c[0]}"><div class="kpih"><h3>${esc(c[1])}</h3><i>▾</i></div><div class="kpib"><div class="kg">${c[2].map(x=>`<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')}</div></div></div>`).join('')
    +`<div class="card"><h3>কোন পাতায় কতক্ষণ</h3><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th style="text-align:left">পাতা</th><th style="text-align:right">প্রতিবার গড়ে</th><th style="text-align:right">মোট</th></tr>${PG.map(p=>{ const t=sum('t'+p[0]), n=sum('n'+p[0]); return `<tr style="border-top:1px solid #e3e8e5"><td style="padding:7px 0"><b>${p[1]}</b></td><td style="text-align:right">${n?dur(t/n):'–'}</td><td style="text-align:right">${n?dur(t):'–'}</td></tr>`; }).join('')}</table><p class="sub" style="margin:6px 0 0">নতুন ভার্সন (v2.69+) থেকে গণনা।</p></div>`
