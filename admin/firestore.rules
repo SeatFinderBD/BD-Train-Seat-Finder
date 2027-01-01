@@ -26,7 +26,8 @@ service cloud.firestore {
     function okCounters(d) {
       return d.keys().hasOnly(['v','vc','android','model','dk','first','last','n','crashLast',
                                'opens','secs','find','srch','shStn','shApp','buy','tg','em','errs','crash',
-                               'tSearch','tTrack','tNews','tMore','nSearch','nTrack','nNews','nMore'])
+                               'tSearch','tTrack','tNews','tMore','nSearch','nTrack','nNews','nMore',
+                               'vt','nr','lt','lok','lexp'])
         && d.keys().hasAll(['v','vc','android','model','first','last','n'])
         && d.v is string && d.v.size() < 30
         && d.vc is int
@@ -52,7 +53,12 @@ service cloud.firestore {
         && (!('nSearch' in d) || (d.nSearch is int && d.nSearch >= 0 && d.nSearch < 1000000000))
         && (!('nTrack' in d) || (d.nTrack is int && d.nTrack >= 0 && d.nTrack < 1000000000))
         && (!('nNews' in d) || (d.nNews is int && d.nNews >= 0 && d.nNews < 1000000000))
-        && (!('nMore' in d) || (d.nMore is int && d.nMore >= 0 && d.nMore < 1000000000));
+        && (!('nMore' in d) || (d.nMore is int && d.nMore >= 0 && d.nMore < 1000000000))
+        && (!('vt' in d) || (d.vt is int && d.vt >= 0 && d.vt < 10000000))
+        && (!('nr' in d) || (d.nr is int && d.nr >= 0 && d.nr < 10000000))
+        && (!('lt' in d) || (d.lt is int && d.lt >= 0 && d.lt <= 1))
+        && (!('lok' in d) || (d.lok is int && d.lok >= 0 && d.lok <= 1))
+        && (!('lexp' in d) || (d.lexp is int && d.lexp >= 0 && d.lexp < 100000000000));
     }
     match /installs/{id} {
       allow read, delete: if isAdmin();

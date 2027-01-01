@@ -21,6 +21,14 @@ SOURCES = [  # (paper, language, list of headlines)
 ]
 TOPIC = ('প্রথম আলো', 'https://www.prothomalo.com/topic/%E0%A6%B0%E0%A7%87%E0%A6%B2%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A7%87')
 NOTICES = 'https://railway.gov.bd/pages/notices'
+# the app is about Bangladesh Railway: no metro rail, and no other country's trains unless Bangladesh is part of the story
+def nfc(s): return unicodedata.normalize('NFC', s)
+METRO = re.compile(nfc(r'মেট্রো(?!পলিট)|\bmetro(?!politan)'), re.I)
+ABROAD = re.compile(nfc(r'ভারত|কলকাতা|দিল্লি|মুম্বা|পাকিস্তান|চীন|জাপান|ইরান|রাশিয়া|ইউক্রেন|যুক্তরাজ্য|যুক্তরাষ্ট্র|ব্রিটেন|লন্ডন|স্পেন|ফ্রান্স|ইউরোপ|থাইল্যান্ড|\b(India|Indian|Kolkata|Delhi|Mumbai|Pakistan|China|Japan|Iran|Russia|Ukraine|UK|US|London|Spain|France|Europe|Thailand)\b'))
+HOME = re.compile(nfc(r'বাংলাদেশ|ঢাকা|চট্টগ্রাম|মৈত্রী|বন্ধন|মিতালী|Bangladesh|Dhaka|Chattogram|Chittagong|Maitree|Bandhan|Mitali'), re.I)
+def ours(title):
+    t = nfc(title)
+    return not METRO.search(t) and (not ABROAD.search(t) or bool(HOME.search(t)))
 STAFF = re.compile('নিয়োগ|বদলি|পদায়ন|পদোন্নতি|ছুটি|অবসর|পিআরএল|পেনশন|ভবিষ্য|অনাপত্তি|এনওসি|পাসপোর্ট')
 STAFF = re.compile(unicodedata.normalize('NFC', STAFF.pattern))
 NOTICE = 'রেলওয়ে নোটিশ'
@@ -93,7 +101,7 @@ def main(out, old):
         for x in json.load(open(old, encoding='utf-8'))['items']: keep[x['u']] = x
     except Exception: pass
     def add(paper, lang, title, url, d, img):
-        if not (title and url.startswith('https://') and d and floor <= d <= now + timedelta(hours=1)): return
+        if not (title and ours(title) and url.startswith('https://') and d and floor <= d <= now + timedelta(hours=1)): return
         dead = 'https://cdn.dhakapost.com/'   # their sitemap's photo links answer 404; the article page has the working one
         if img.startswith(dead): img = ''
         if url in keep and not keep[url]['i'].startswith(dead): return
@@ -144,7 +152,7 @@ def main(out, old):
     except Exception as e: print('FAIL notices', type(e).__name__, str(e)[:80])
     def newest(rows): return sorted(rows, key=lambda x: when(x['d']), reverse=True)
     notices = newest(x for x in keep.values() if x['s'] == NOTICE)[:1]
-    papers = newest(x for x in keep.values() if x['s'] != NOTICE and when(x['d']) >= floor)[:80]
+    papers = newest(x for x in keep.values() if x['s'] != NOTICE and when(x['d']) >= floor and ours(x['t']))[:80]
     items = newest(notices + papers)
     json.dump({'at': now.isoformat(), 'items': items}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('total', len(items), {p: sum(x['s'] == p for x in items) for p in {x['s'] for x in items}})
