@@ -88,6 +88,43 @@ service cloud.firestore {
       allow list, write: if isAdmin();
     }
 
+    // most searched routes: one counter per route and day. No user, device or time of day is stored.
+    match /routes/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.auth != null && okRoute(request.resource.data)
+        && request.resource.data.c == 1 && request.resource.data.p == 1;
+      allow update: if request.auth != null && okRoute(request.resource.data)
+        && request.resource.data.d == resource.data.d
+        && request.resource.data.o == resource.data.o
+        && request.resource.data.t == resource.data.t
+        && request.resource.data.c == resource.data.c + 1
+        && (request.resource.data.p == resource.data.p || request.resource.data.p == resource.data.p + 1);
+    }
+    function okRoute(d) {
+      return d.keys().hasOnly(['d','o','t','c','p']) && d.keys().hasAll(['d','o','t','c','p'])
+        && d.d is string && d.d.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}')
+        && d.o is string && d.o.size() <= 40 && d.t is string && d.t.size() <= 40
+        && d.c is int && d.p is int;
+    }
+
+    // website visit counters: one record per day, each number may only grow by one at a time
+    match /web/{day} {
+      allow read, delete: if isAdmin();
+      allow create: if okWeb(day, request.resource.data, {});
+      allow update: if okWeb(day, request.resource.data, resource.data);
+    }
+    function up(d, old, k) {
+      return d.get(k, 0) is int && (d.get(k, 0) == old.get(k, 0) || d.get(k, 0) == old.get(k, 0) + 1);
+    }
+    function okWeb(day, d, old) {
+      return day.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}') && d.d == day
+        && d.keys().hasOnly(['d','visits','dl','s_fb','s_msg','s_wa','s_tg','s_tt','s_yt','s_ig','s_x','s_google','s_other','s_direct','f_app','f_trip','f_fare'])
+        && up(d, old, 'visits') && up(d, old, 'dl') && up(d, old, 's_fb') && up(d, old, 's_msg') && up(d, old, 's_wa')
+        && up(d, old, 's_tg') && up(d, old, 's_tt') && up(d, old, 's_yt') && up(d, old, 's_ig') && up(d, old, 's_x')
+        && up(d, old, 's_google') && up(d, old, 's_other') && up(d, old, 's_direct')
+        && up(d, old, 'f_app') && up(d, old, 'f_trip') && up(d, old, 'f_fare');
+    }
+
     // history of admin changes
     match /adminlog/{id} {
       allow read, write: if isAdmin();

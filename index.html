@@ -328,5 +328,42 @@ fetch('https://api.github.com/repos/SeatFinderBD/BD-Train-Seat-Finder/releases/l
   }).catch(function(){});
 })();
 </script>
+<script>
+// anonymous visit count: a daily total and where the visit came from. No cookie, no id, nothing about the visitor.
+(function(){
+ try{
+  if(location.hostname!=='seatfinderbd.github.io'||localStorage.getItem('sfOwner')) return;
+  var base='projects/bd-train-seat-finder/databases/(default)/documents';
+  function send(fields){
+   var day=new Date(Date.now()+21600000).toISOString().slice(0,10);
+   fetch('https://firestore.googleapis.com/v1/'+base+':commit?key=AIzaSyBvkDd0EJIXe72SZf3UM__Weq02SKYjIHo',{method:'POST',keepalive:true,
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({writes:[{update:{name:base+'/web/'+day,fields:{d:{stringValue:day}}},updateMask:{fieldPaths:['d']},
+     updateTransforms:fields.map(function(f){return {fieldPath:f,increment:{integerValue:'1'}}})}]})}).catch(function(){});
+  }
+  function source(){
+   var s=new URLSearchParams(location.search).get('s'), ua=navigator.userAgent, r=document.referrer||'', h='';
+   if(/^(fb|msg|wa|tg|tt|yt|ig|x)$/.test(s||'')) return s;
+   try{h=new URL(r).hostname}catch(e){}
+   if(/Orca|MessengerFor|FBAN\/Messenger/i.test(ua)||/messenger\.com$/.test(h)) return 'msg';
+   if(/Instagram/i.test(ua)||/instagram\.com$/.test(h)) return 'ig';
+   if(/musical_ly|BytedanceWebview|TikTok/i.test(ua)||/tiktok\.com$/.test(h)) return 'tt';
+   if(/FBAN|FBAV|FB_IAB/.test(ua)||/facebook\.com$|fb\.com$/.test(h)||/[?&]fbclid=/.test(location.search)) return 'fb';
+   if(/whatsapp/.test(h+r)) return 'wa';
+   if(/org\.telegram|(^|\.)t\.me$|telegram/.test(h+r)) return 'tg';
+   if(/youtube\.com$|youtu\.be$/.test(h)) return 'yt';
+   if(h==='t.co'||/(^|\.)x\.com$|twitter\.com$/.test(h)) return 'x';
+   if(/google\./.test(h)) return 'google';
+   if(h&&h!==location.hostname) return 'other';
+   return 'direct';
+  }
+  if(!sessionStorage.getItem('sfSeen')){ sessionStorage.setItem('sfSeen','1'); var f=new URLSearchParams(location.search).get('f'), list=['visits','s_'+source()]; if(/^(app|trip|fare)$/.test(f||'')) list.push('f_'+f); send(list); }
+  document.addEventListener('click',function(e){
+   var a=e.target.closest&&e.target.closest('a[href$=".apk"]');
+   if(a&&!sessionStorage.getItem('sfDl')){ sessionStorage.setItem('sfDl','1'); send(['dl']); }
+  });
+ }catch(e){}
+})();
+</script>
 </body>
 </html>
